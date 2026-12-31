@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45">
+<title>Apna Dukaan | घर की जरूरत, अब तक</title>
+<style>
+:root{--green:#176b45;--green2:#218653;--ink:#17251e;--muted:#68766e;--bg:#f5f8f5;--line:#e1e9e3;--white:#fff;--orange:#f4a62a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,var(--green),#23985d);color:#fff;padding:15px 16px 18px;border-radius:0 0 20px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:21px;font-weight:800}.tag{font-size:12px;opacity:.9;margin-top:3px}
+.profile-btn{border:1px solid #ffffff80;background:#ffffff20;color:#fff;border-radius:12px;padding:10px;font-weight:700}
+.address{margin-top:14px;background:#ffffff1c;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.address b{display:block;font-size:11px;opacity:.8;letter-spacing:.3px}
+main{max-width:850px;margin:auto;padding:14px}.hero{background:#e8f5eb;border:1px solid #d6eadb;border-radius:16px;padding:15px;margin-bottom:14px}.hero h2{margin:0 0 5px;font-size:19px}.hero p{margin:0;color:#486454;font-size:13px}
+.searchbox{display:flex;gap:8px;margin:14px 0}.searchbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;background:#fff;outline-color:var(--green)}
+button{cursor:pointer;font:inherit}.searchbox button,.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:11px 14px;font-weight:700}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}.section-title h3{font-size:17px;margin:0}.small{font-size:12px;color:var(--muted)}
+.categories{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.cat{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;font-size:13px}.cat.active{background:var(--green);color:#fff;border-color:var(--green)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px}.pname{font-weight:700;font-size:14px}.pmeta{font-size:11px;color:var(--muted)}.pfoot{display:flex;align-items:center;justify-content:space-between;margin-top:auto}.price{font-size:12px;color:var(--muted)}.add{border:0;border-radius:9px;background:#e6f4e9;color:var(--green);font-weight:800;padding:7px 12px}.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;border-radius:8px;background:#e6f4e9;color:var(--green);font-weight:800;width:28px;height:28px}
+.cartbar{position:sticky;bottom:8px;margin:16px auto 4px;max-width:850px;background:#173d2b;color:white;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 5px 22px #0002}.cartbar button{background:#fff;color:var(--green);border:0;border-radius:9px;padding:9px 13px;font-weight:800}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:flex-end;justify-content:center}.modal.open{display:flex}.panel{background:#fff;width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}.panelhead{display:flex;justify-content:space-between;align-items:center}.panel h2{margin:0;font-size:19px}.close{border:0;background:#eef3ef;border-radius:50%;width:34px;height:34px;font-size:20px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#4d6255;font-weight:700}.field input,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;outline-color:var(--green)}textarea{min-height:76px;resize:vertical}.actions{display:flex;gap:9px;margin-top:15px}.secondary{background:#eef3ef;border:0;color:#33483b;border-radius:10px;padding:11px 14px;font-weight:700}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:9px}
+.empty{background:#fff;border:1px dashed #cbd9ce;padding:24px;text-align:center;border-radius:14px;color:var(--muted);grid-column:1/-1}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.modal{align-items:center}.panel{border-radius:18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">🛒 Apna Dukaan</div><div class="tag">आपकी अपनी किराना दुकान</div></div><button class="profile-btn" onclick="openProfile()">👤 मेरी जानकारी</button></div>
+ <div class="address"><b>DELIVERY ADDRESS</b><span id="topAddress">पता जोड़ें — मेरी जानकारी में अपना पता सेव करें</span></div>
+</header>
+<main>
+ <section class="hero"><h2>रोजमर्रा का सामान, एक ही जगह</h2><p>हिंदी, English या Hinglish — किसी भी भाषा में सामान खोजें।</p></section>
+ <div class="searchbox"><input id="search" type="search" placeholder="दूध, milk, doodh, आटा, atta खोजें..." autocomplete="off"><button onclick="clearSearch()">✕</button></div>
+ <div class="section-title"><h3>कैटेगरी चुनें</h3><span class="small" id="resultCount"></span></div>
+ <div class="categories" id="categories"></div>
+ <div class="section-title"><h3 id="productHeading">सभी किराना सामान</h3><span class="small">सामान चुनकर जोड़ें</span></div>
+ <div class="products" id="products"></div>
+</main>
+<div class="cartbar"><div><b id="cartCount">0 सामान</b><div class="small" style="color:#d9e8dd" id="cartTotal">कुल ₹0</div></div><button onclick="showCart()">कार्ट देखें</button></div>
+
+<div class="modal" id="profileModal" onclick="if(event.target===this)closeModal('profileModal')">
+ <div class="panel"><div class="panelhead"><h2>👤 ग्राहक की जानकारी</h2><button class="close" onclick="closeModal('profileModal')">×</button></div>
+ <p class="small">अपनी जानकारी एक बार सेव करें। आगे ऐप खोलने पर यह इसी फोन में उपलब्ध रहेगी।</p>
+ <div class="formgrid">
+  <div class="field"><label for="custName">पूरा नाम *</label><input id="custName" placeholder="अपना नाम"></div>
+  <div class="field"><label for="custMobile">मोबाइल नंबर *</label><input id="custMobile" inputmode="tel" maxlength="10" placeholder="10 अंकों का नंबर"></div>
+  <div class="field full"><label for="custAddress">डिलीवरी का पूरा पता *</label><textarea id="custAddress" placeholder="मकान नंबर, गली/मोहल्ला, गांव/शहर, पिन कोड"></textarea></div>
+  <div class="field"><label for="custWhatsapp">WhatsApp नंबर</label><input id="custWhatsapp" inputmode="tel" maxlength="10" placeholder="WhatsApp नंबर"></div>
+  <div class="field"><label for="custEmail">Email ID</label><input id="custEmail" type="email" placeholder="name@example.com"></div>
+ </div>
+ <div class="actions"><button class="primary" onclick="saveProfile()">जानकारी सेव करें</button><button class="secondary" onclick="closeModal('profileModal')">बंद करें</button></div>
+ <p class="hint">ध्यान दें: जानकारी इस डिवाइस के ब्राउज़र में सेव होगी। यह अभी दुकान के सर्वर पर नहीं भेजी जाती। पता बदलने पर सेव करें — ऊपर दिखने वाला डिलीवरी पता तुरंत अपडेट हो जाएगा।</p>
+ </div>
+</div>
+<div class="modal" id="cartModal" onclick="if(event.target===this)closeModal('cartModal')"><div class="panel"><div class="panelhead"><h2>🧺 आपका कार्ट</h2><button class="close" onclick="closeModal('cartModal')">×</button></div><div id="cartLines"></div><div class="actions"><button class="primary" onclick="checkout()">ऑर्डर की जानकारी देखें</button><button class="secondary" onclick="closeModal('cartModal')">वापस जाएं</button></div><p class="hint">यह डेमो ऐप है। ऑर्डर दुकान तक भेजने के लिए अभी WhatsApp/ऑर्डर सर्वर जोड़ा जाना बाकी है।</p></div></div>
+<script>
+const catalog = [
+["अनाज और आटा","चावल","Rice","chawal rice"],["अनाज और आटा","गेहूं","Wheat","gehun wheat"],["अनाज और आटा","आटा","Wheat Flour","atta aata flour"],["अनाज और आटा","मैदा","Refined Flour","maida"],["अनाज और आटा","सूजी","Semolina","suji rava"],["अनाज और आटा","बेसन","Gram Flour","besan"],["अनाज और आटा","दलिया","Broken Wheat","daliya"],["अनाज और आटा","पोहा","Flattened Rice","poha chivda"],["अनाज और आटा","मुरमुरा","Puffed Rice","murmura lai"],["अनाज और आटा","साबूदाना","Sago","sabudana"],["अनाज और आटा","मक्का का आटा","Maize Flour","makka makai corn flour"],["अनाज और आटा","रागी आटा","Ragi Flour","mandua nachni"],
+["दाल और राजमा","अरहर दाल","Toor Dal","arhar tuvar dal"],["दाल और राजमा","मसूर दाल","Masoor Dal","masoor lentil"],["दाल और राजमा","मूंग दाल","Moong Dal","mung moong"],["दाल और राजमा","चना दाल","Chana Dal","chana"],["दाल और राजमा","उड़द दाल","Urad Dal","urad"],["दाल और राजमा","काला चना","Black Chickpeas","kala chana"],["दाल और राजमा","सफेद चना","White Chickpeas","kabuli chana chole"],["दाल और राजमा","राजमा","Kidney Beans","rajma"],["दाल और राजमा","काबुली चना","Kabuli Chana","kabuli chana"],["दाल और राजमा","मटर","Peas","matar peas"],["दाल और राजमा","सोयाबीन बड़ी","Soya Chunks","soya badi"],
+["तेल और घी","सरसों तेल","Mustard Oil","sarso tel mustard oil"],["तेल और घी","रिफाइंड तेल","Refined Oil","refined tel"],["तेल और घी","सूरजमुखी तेल","Sunflower Oil","sunflower tel"],["तेल और घी","मूंगफली तेल","Groundnut Oil","moongfali tel"],["तेल और घी","देसी घी","Desi Ghee","ghee"],["तेल और घी","वनस्पति घी","Vanaspati Ghee","dalda"],["तेल और घी","मक्खन","Butter","makhan"],
+["मसाले","हल्दी पाउडर","Turmeric Powder","haldi turmeric"],["मसाले","लाल मिर्च पाउडर","Red Chilli Powder","lal mirch chilli"],["मसाले","धनिया पाउडर","Coriander Powder","dhaniya powder"],["मसाले","जीरा","Cumin Seeds","jeera jira"],["मसाले","काली मिर्च","Black Pepper","golki kali mirch pepper"],["मसाले","गरम मसाला","Garam Masala","garam masala"],["मसाले","सब्जी मसाला","Vegetable Masala","sabji masala"],["मसाले","चिकन मसाला","Chicken Masala","chicken masala"],["मसाले","मीट मसाला","Meat Masala","meat masala"],["मसाले","चाट मसाला","Chaat Masala","chat masala"],["मसाले","अमचूर","Dry Mango Powder","amchur"],["मसाले","हींग","Asafoetida","hing"],["मसाले","अजवाइन","Carom Seeds","ajwain"],["मसाले","मेथी","Fenugreek","methi"],["मसाले","राई","Mustard Seeds","rai sarson"],["मसाले","तेजपत्ता","Bay Leaf","tej patta"],["मसाले","दालचीनी","Cinnamon","dalchini"],["मसाले","लौंग","Cloves","laung"],["मसाले","इलायची","Cardamom","elaichi"],["मसाले","सौंफ","Fennel Seeds","saunf"],
+["खाने-पीने की चीजें","नमक","Salt","namak"],["खाने-पीने की चीजें","चीनी","Sugar","chini sakkar"],["खाने-पीने की चीजें","गुड़","Jaggery","gud"],["खाने-पीने की चीजें","शहद","Honey","shahad"],["खाने-पीने की चीजें","चायपत्ती","Tea","chai patti tea leaves"],["खाने-पीने की चीजें","कॉफी","Coffee","coffee"],["खाने-पीने की चीजें","दूध","Milk","doodh dudh"],["खाने-पीने की चीजें","दही","Curd","dahi yogurt yoghurt"],["खाने-पीने की चीजें","पनीर","Paneer","paneer"],["खाने-पीने की चीजें","ब्रेड","Bread","bread double roti"],["खाने-पीने की चीजें","जैम","Jam","jam"],["खाने-पीने की चीजें","सॉस","Sauce","sauce ketchup"],["खाने-पीने की चीजें","अचार","Pickle","achar"],["खाने-पीने की चीजें","पापड़","Papad","papad"],["खाने-पीने की चीजें","नूडल्स","Noodles","noodles"],["खाने-पीने की चीजें","सेवई","Vermicelli","sevai"],["खाने-पीने की चीजें","पास्ता","Pasta","pasta"],["खाने-पीने की चीजें","बिस्कुट","Biscuits","biscuit cookie"],["खाने-पीने की चीजें","नमकीन","Namkeen","namkeen snacks"],
+["सब्जियां","आलू","Potato","aloo"],["सब्जियां","प्याज","Onion","pyaz kanda"],["सब्जियां","टमाटर","Tomato","tamatar"],["सब्जियां","लहसुन","Garlic","lahsun"],["सब्जियां","अदरक","Ginger","adrak"],["सब्जियां","हरी मिर्च","Green Chilli","hari mirch"],["सब्जियां","धनिया पत्ता","Coriander Leaves","hara dhaniya"],["सब्जियां","नींबू","Lemon","nimbu"],["सब्जियां","फूलगोभी","Cauliflower","phool gobhi"],["सब्जियां","पत्तागोभी","Cabbage","patta gobhi"],["सब्जियां","बैंगन","Brinjal","baingan eggplant"],["सब्जियां","भिंडी","Okra","bhindi lady finger"],["सब्जियां","लौकी","Bottle Gourd","lauki ghiya"],["सब्जियां","करेला","Bitter Gourd","karela"],["सब्जियां","परवल","Pointed Gourd","parwal"],["सब्जियां","कद्दू","Pumpkin","kaddu"],["सब्जियां","खीरा","Cucumber","kheera"],["सब्जियां","गाजर","Carrot","gajar"],["सब्जियां","मूली","Radish","mooli"],["सब्जियां","पालक","Spinach","palak"],["सब्जियां","मटर","Green Peas","matar"],["सब्जियां","शिमला मिर्च","Capsicum","shimla mirch"],
+["फल","केला","Banana","kela"],["फल","सेब","Apple","seb"],["फल","संतरा","Orange","santra"],["फल","मौसमी","Sweet Lime","mosambi mausambi"],["फल","अंगूर","Grapes","angoor"],["फल","अनार","Pomegranate","anar"],["फल","पपीता","Papaya","papita"],["फल","अमरूद","Guava","amrood"],["फल","आम","Mango","aam"],["फल","तरबूज","Watermelon","tarbooj"],["फल","खरबूजा","Muskmelon","kharbooja"],["फल","नारियल","Coconut","nariyal"],
+["नाश्ता और स्नैक्स","चिप्स","Chips","chips"],["नाश्ता और स्नैक्स","कुरकुरे","Kurkure","kurkure"],["नाश्ता और स्नैक्स","भुजिया","Bhujia","bhujia"],["नाश्ता और स्नैक्स","चॉकलेट","Chocolate","chocolate"],["नाश्ता और स्नैक्स","टॉफी","Toffee","toffee"],["नाश्ता और स्नैक्स","केक","Cake","cake"],["नाश्ता और स्नैक्स","रस्क","Rusk","rusk"],["नाश्ता और स्नैक्स","टोस्ट","Toast","toast"],["नाश्ता और स्नैक्स","मूंगफली","Peanuts","moongfali"],["नाश्ता और स्नैक्स","काजू","Cashews","kaju"],["नाश्ता और स्नैक्स","बादाम","Almonds","badam"],["नाश्ता और स्नैक्स","किशमिश","Raisins","kishmish"],["नाश्ता और स्नैक्स","मखाना","Fox Nuts","makhana"],
+["साबुन और पर्सनल केयर","नहाने का साबुन","Bath Soap","nahaane sabun bathing soap"],["साबुन और पर्सनल केयर","कपड़े धोने का साबुन","Laundry Soap","kapda dhone sabun"],["साबुन और पर्सनल केयर","शैम्पू","Shampoo","shampoo"],["साबुन और पर्सनल केयर","हेयर ऑयल","Hair Oil","tel hair oil"],["साबुन और पर्सनल केयर","टूथपेस्ट","Toothpaste","tooth paste"],["साबुन और पर्सनल केयर","टूथब्रश","Toothbrush","tooth brush"],["साबुन और पर्सनल केयर","फेसवॉश","Face Wash","facewash"],["साबुन और पर्सनल केयर","कंघी","Comb","kanghi"],["साबुन और पर्सनल केयर","शेविंग क्रीम","Shaving Cream","shaving cream"],["साबुन और पर्सनल केयर","सैनिटरी पैड","Sanitary Pads","sanitary pad"],["साबुन और पर्सनल केयर","हैंडवॉश","Handwash","hand wash"],
+["घर की सफाई","कपड़े धोने का पाउडर","Washing Powder","surf detergent kapda powder"],["घर की सफाई","डिशवॉश बार","Dishwash Bar","bartan sabun dish soap"],["घर की सफाई","डिशवॉश लिक्विड","Dishwash Liquid","bartan liquid"],["घर की सफाई","फिनाइल","Phenyl","phenyl"],["घर की सफाई","फ्लोर क्लीनर","Floor Cleaner","floor cleaner"],["घर की सफाई","टॉयलेट क्लीनर","Toilet Cleaner","toilet cleaner harpic"],["घर की सफाई","टॉयलेट ब्रश","Toilet Brush","toilet brush"],["घर की सफाई","स्क्रबर","Scrubber","scrubber"],["घर की सफाई","झाड़ू","Broom","jhadu"],["घर की सफाई","पोछा","Mop","pocha"],["घर की सफाई","कचरा बैग","Garbage Bags","kachra bag dustbin bag"],["घर की सफाई","टिश्यू पेपर","Tissue Paper","tissue"],["घर की सफाई","मच्छर भगाने का उत्पाद","Mosquito Repellent","mosquito all out good knight"],
+["अन्य घरेलू सामान","माचिस","Matchbox","machis"],["अन्य घरेलू सामान","मोमबत्ती","Candle","mombatti"],["अन्य घरेलू सामान","अगरबत्ती","Incense Sticks","agarbatti"],["अन्य घरेलू सामान","कपूर","Camphor","kapoor"],["अन्य घरेलू सामान","एल्युमिनियम फॉइल","Aluminium Foil","aluminium foil"],["अन्य घरेलू सामान","क्लिंग फिल्म","Cling Film","cling wrap"],["अन्य घरेलू सामान","पेपर प्लेट","Paper Plates","paper plate"],["अन्य घरेलू सामान","पेपर कप","Paper Cups","paper cup"],["अन्य घरेलू सामान","बैटरी","Battery","battery"],["अन्य घरेलू सामान","पानी की बोतल","Water Bottle","pani bottle"]
+];
+const categories=["सभी",...new Set(catalog.map(x=>x[0]))];
+let active="सभी",cart={};
+const norm=s=>String(s||"").toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+function renderCats(){document.getElementById("categories").innerHTML=categories.map(c=>`<button class="cat ${c===active?"active":""}" onclick="setCat(${JSON.stringify(c)})">${c}</button>`).join("")}
+function renderProducts(){
+ const q=norm(document.getElementById("search").value);
+ const found=catalog.filter(x=>(active==="सभी"||x[0]===active)&&(!q||norm(x.slice(1).join(" ")).includes(q)||norm(x[1]).includes(q)||norm(x[2]).includes(q)||norm(x[3]).includes(q)));
+ document.getElementById("resultCount").textContent=found.length+" सामान";
+ document.getElementById("productHeading").textContent=q?"खोज के नतीजे":active==="सभी"?"सभी किराना सामान":active;
+ document.getElementById("products").innerHTML=found.length?found.map(x=>{let k=x[1],n=cart[k]||0;return `<article class="product"><div class="pname">${x[1]}</div><div class="pmeta">${x[2]} · ${x[0]}</div><div class="pfoot"><span class="price">कीमत दुकान पर</span>${n?`<div class="qty"><button onclick="changeQty(${JSON.stringify(k)},-1)">−</button><b>${n}</b><button onclick="changeQty(${JSON.stringify(k)},1)">+</button></div>`:`<button class="add" onclick="changeQty(${JSON.stringify(k)},1)">+ जोड़ें</button>`}</div></article>`}).join(""):`<div class="empty">यह सामान नहीं मिला। दूसरा नाम या spelling लिखकर देखें।</div>`;
+}
+function setCat(c){active=c;renderCats();renderProducts()}
+function changeQty(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];renderProducts();updateCart()}
+function updateCart(){let count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=count+" सामान";document.getElementById("cartTotal").textContent="कुल कीमत दुकान पर तय होगी"}
+function clearSearch(){document.getElementById("search").value="";active="सभी";renderCats();renderProducts()}
+function openProfile(){let p=JSON.parse(localStorage.getItem("apnaCustomer")||"{}");custName.value=p.name||"";custMobile.value=p.mobile||"";custAddress.value=p.address||"";custWhatsapp.value=p.whatsapp||"";custEmail.value=p.email||"";document.getElementById("profileModal").classList.add("open")}
+function saveProfile(){
+ const p={name:custName.value.trim(),mobile:custMobile.value.trim(),address:custAddress.value.trim(),whatsapp:custWhatsapp.value.trim(),email:custEmail.value.trim()};
+ if(!p.name||!p.mobile||!p.address){alert("कृपया नाम, मोबाइल नंबर और पूरा पता भरें।");return}
+ if(!/^\d{10}$/.test(p.mobile)){alert("मोबाइल नंबर 10 अंकों का होना चाहिए।");return}
+ if(p.whatsapp&&!/^\d{10}$/.test(p.whatsapp)){alert("WhatsApp नंबर 10 अंकों का होना चाहिए।");return}
+ localStorage.setItem("apnaCustomer",JSON.stringify(p));refreshAddress();closeModal("profileModal");alert("आपकी जानकारी सेव हो गई है।")
+}
+function refreshAddress(){let p=JSON.parse(localStorage.getItem("apnaCustomer")||"{}");document.getElementById("topAddress").textContent=p.address?`${p.name||"ग्राहक"} · ${p.address}`:"पता जोड़ें — मेरी जानकारी में अपना पता सेव करें"}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function showCart(){let lines=Object.entries(cart);document.getElementById("cartLines").innerHTML=lines.length?lines.map(([k,v])=>`<p>${k} <b style="float:right">× ${v}</b></p>`).join(""):`<p class="empty">आपका कार्ट खाली है।</p>`;document.getElementById("cartModal").classList.add("open")}
+function checkout(){let p=JSON.parse(localStorage.getItem("apnaCustomer")||"{}");if(!p.name||!p.mobile||!p.address){closeModal("cartModal");openProfile();alert("ऑर्डर आगे बढ़ाने से पहले अपनी डिलीवरी जानकारी सेव करें।");return}alert("ग्राहक: "+p.name+"\\nमोबाइल: "+p.mobile+"\\nपता: "+p.address+"\\n\\nऑर्डर भेजने की सुविधा अगले चरण में जोड़ी जाएगी।")}
+document.getElementById("search").addEventListener("input",renderProducts);
+renderCats();renderProducts();updateCart();refreshAddress();
+</script>
+</body>
+</html>
