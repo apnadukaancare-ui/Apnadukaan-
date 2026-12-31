@@ -1,14 +1,38 @@
-APNA DUKAAN PWA PACKAGE
 
-Files:
-- index.html: Customer demo app
-- manifest.json: Installable app details
-- service-worker.js: Basic offline cache
-- icon-192.png and icon-512.png: App icons
+const CACHE_NAME = 'apna-dukaan-v1';
 
-IMPORTANT:
-To install as a PWA on Android, upload these files to an HTTPS hosting service.
-Opening index.html directly from Downloads (file://) will show the website but will not enable PWA installation.
-After hosting, open the HTTPS website in Chrome and choose Install app / Add to Home screen.
+const FILES = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-This is still a demo. Login, real shop inventory, orders, delivery and payments need a backend.
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys.filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then(
+      cached => cached || fetch(event.request)
+    )
+  );
+});
