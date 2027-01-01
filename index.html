@@ -102,7 +102,7 @@ main{max-width:950px;margin:auto;padding:14px}
   border-top:1px solid #e5eee7;
 }
 #productDetail .detail-buy input{width:105px}
-.like-row{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 0;border-top:1px solid #e5eee7;border-bottom:1px solid #e5eee7}.like-btn{border:1px solid #f1c6cf;background:#fff5f7;color:#c21845;border-radius:24px;padding:10px 16px;font:inherit;font-weight:750}.like-btn.liked{background:#ffe1e8;border-color:#e78aa0}.like-count{color:#69766e;font-size:14px}
+.like-row{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 0;border-top:1px solid #e5eee7;border-bottom:1px solid #e5eee7}.like-btn{border:1px solid #f1c6cf;background:#fff5f7;color:#c21845;border-radius:24px;padding:10px 16px;font:inherit;font-weight:750}.like-btn.liked{background:#e60023;border-color:#e60023;color:#fff;box-shadow:0 2px 8px #e6002333}.like-count{color:#69766e;font-size:14px}
 @media(min-width:650px){
   #productDetail .sheet{max-width:none;border-radius:0}
 }
@@ -181,7 +181,7 @@ main{max-width:950px;margin:auto;padding:14px}
   box-shadow:0 -5px 18px #0000000a;
 }
 #productDetail .detail-buy input{width:105px}
-.like-row{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 0;border-top:1px solid #e5eee7;border-bottom:1px solid #e5eee7}.like-btn{border:1px solid #f1c6cf;background:#fff5f7;color:#c21845;border-radius:24px;padding:10px 16px;font:inherit;font-weight:750}.like-btn.liked{background:#ffe1e8;border-color:#e78aa0}.like-count{color:#69766e;font-size:14px}
+.like-row{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 0;border-top:1px solid #e5eee7;border-bottom:1px solid #e5eee7}.like-btn{border:1px solid #f1c6cf;background:#fff5f7;color:#c21845;border-radius:24px;padding:10px 16px;font:inherit;font-weight:750}.like-btn.liked{background:#e60023;border-color:#e60023;color:#fff;box-shadow:0 2px 8px #e6002333}.like-count{color:#69766e;font-size:14px}
 
 </style>
 </head>
@@ -275,6 +275,7 @@ const categories=[
 ];
 
 let db,uid,products=[],cart={},active="सभी";
+let detailHistoryOpen=false;
 
 
 function norm(s){
@@ -377,6 +378,12 @@ ${kg?`<select id="detailUnit"><option value="g">ग्राम</option><option 
 <div id="detailLineTotal" class="price" style="width:100%;font-size:21px;margin:4px 0 8px">${hasPrice?"कुल कीमत: "+price(Number(p.price)*(kg?0.2:1)):"कुल कीमत: दुकान पर तय होगी"}</div>
 <button class="btn" id="detailAdd">कार्ट में जोड़ें</button>
 </div>`;
+// Product detail को browser history में जोड़ें ताकि फोन का Back दबाने पर
+// सीधे product detail बंद हो और customer सूची पर लौट जाए।
+if(!$("productDetail").classList.contains("open")){
+  history.pushState({apnaProductDetail:true},"","#product");
+  detailHistoryOpen=true;
+}
 $("productDetail").classList.add("open");
 document.body.style.overflow="hidden";
 
@@ -395,6 +402,9 @@ async function refreshLikes(){
 likeBtn.onclick=async()=>{
   if(!db||!uid){alert("इंटरनेट/Firebase कनेक्शन उपलब्ध नहीं है");return;}
   likeBtn.disabled=true;
+  // तुरंत लाल Heart दिखाएँ; Firebase अनुमति न होने पर सेव नहीं हो पाएगा।
+  likeBtn.classList.add("liked");
+  likeBtn.textContent="♥ पसंद किया";
   try{
     const ref=doc(db,"productLikes",likeDocId);
     const existing=await getDocs(query(collection(db,"productLikes"),where("productId","==",p.id),where("uid","==",uid)));
@@ -486,7 +496,23 @@ $("profile").classList.remove("open");
 };
 
 document.querySelectorAll("[data-close]").forEach(b=>{
-b.onclick=()=>{ $(b.dataset.close).classList.remove("open"); if(b.dataset.close==="productDetail")document.body.style.overflow=""; };
+b.onclick=()=>{
+  if(b.dataset.close==="productDetail" && detailHistoryOpen){
+    history.back();
+    return;
+  }
+  $(b.dataset.close).classList.remove("open");
+  if(b.dataset.close==="productDetail")document.body.style.overflow="";
+};
+});
+
+// Android/Chrome का Back दबाने पर Product Details बंद हो जाएगा।
+window.addEventListener("popstate",()=>{
+  if(detailHistoryOpen){
+    $("productDetail").classList.remove("open");
+    document.body.style.overflow="";
+    detailHistoryOpen=false;
+  }
 });
 
 function cartTotal(){
