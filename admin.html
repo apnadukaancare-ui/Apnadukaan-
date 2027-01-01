@@ -163,6 +163,8 @@ getStorage,ref,uploadBytes,getDownloadURL
 
 import{firebaseConfig,ADMIN_UID}from"./firebase-config.js";
 
+const $=id=>document.getElementById(id);
+
 try{
 $("msg").textContent="Firebase script लोड हो गई है। कनेक्शन जाँच रहे हैं...";
 
@@ -170,8 +172,6 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const st=getStorage(app);
-
-const $=id=>document.getElementById(id);
 
 let user=null,cache=[],adsCache=[];
 
