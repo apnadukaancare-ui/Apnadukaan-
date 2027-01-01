@@ -23,6 +23,21 @@ textarea{min-height:65px}
 .item img{width:55px;height:55px;object-fit:cover;vertical-align:middle;border-radius:7px}
 .price{color:#07583b;font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+
+/* Premium admin dashboard */
+body{background:linear-gradient(180deg,#edf6f0 0,#f6f8f6 260px)}
+header{background:linear-gradient(135deg,#08744b,#064b34);padding:22px 18px;box-shadow:0 7px 22px #064b3420}
+.card{box-shadow:0 5px 18px #173d2509;border-radius:18px}
+h2{letter-spacing:-.3px}
+.btn{cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.item{padding:14px 0}
+#plist .item img,#alist .item img{width:74px;height:64px;object-fit:cover;border-radius:10px;margin-right:8px}
+#atitle,#adesc,#alink,#aend{background:#fff}
+.ad-help{background:#eef7f0;border:1px solid #d8eade;border-radius:12px;padding:11px;margin:10px 0;color:#365c46;font-size:13px}
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.preview-grid img,.preview-grid video{width:100%;height:75px;object-fit:cover;border-radius:9px;background:#eef7f0}
+
 </style>
 </head>
 <body>
@@ -124,8 +139,11 @@ textarea{min-height:65px}
 
 <div class="field">Title<input id="atitle"></div>
 <div class="field">Description<input id="adesc"></div>
-<div class="field">Banner Photo<input id="aphoto" type="file" accept="image/*"></div>
-<div class="field">Link<input id="alink"></div>
+<div class="field">Banner Photos (एक से अधिक फोटो चुन सकते हैं)<input id="aphoto" type="file" accept="image/*" multiple></div>
+<div class="field">Short Video (वैकल्पिक)<input id="avideo" type="file" accept="video/mp4,video/webm,video/*"></div>
+<div id="adPreview" class="preview-grid"></div>
+<div class="ad-help">बेहतर परिणाम के लिए 1–5 साफ़ फोटो (Landscape 16:9) या 10–20 सेकंड का MP4 वीडियो रखें। फोटो और वीडियो दोनों भी जोड़ सकते हैं। वीडियो अधिकतम 25 MB और हर फोटो 8 MB तक रखें।</div>
+<div class="field">Link (वैकल्पिक)<input id="alink" type="url" placeholder="https://..."></div>
 <div class="field">End date<input id="aend" type="date"></div>
 
 <label>
@@ -341,11 +359,20 @@ button.disabled=false;
 /* AD FORM */
 
 function resetAd(){
-["aid","atitle","adesc","aphoto","alink","aend"].forEach(x=>$(x).value="");
+["aid","atitle","adesc","aphoto","avideo","alink","aend"].forEach(x=>$(x).value="");
+$("adPreview").innerHTML="";
 $("aactive").checked=true;
 $("amsg").textContent="";
 $("saveAd").textContent="विज्ञापन सेव करें";
 }
+function previewAdFiles(){
+  const photos=[...$("aphoto").files];
+  const video=$("avideo").files[0];
+  $("adPreview").innerHTML=photos.map(f=>`<img src="${URL.createObjectURL(f)}" alt="Preview">`).join("")+
+    (video?`<video src="${URL.createObjectURL(video)}" muted controls></video>`:"");
+}
+$("aphoto").onchange=previewAdFiles;
+$("avideo").onchange=previewAdFiles;
 $("resetAd").onclick=resetAd;
 
 $("saveAd").onclick=async()=>{
@@ -361,25 +388,40 @@ $("saveAd").onclick=async()=>{
   try{
     const id=$("aid").value;
     const old=adsCache.find(x=>x.id===id);
-    const file=$("aphoto").files[0];
+    const files=[...$("aphoto").files];
+const videoFile=$("avideo").files[0];
 
     if(!$("atitle").value.trim()){
       $("amsg").textContent="विज्ञापन का Title लिखें।";
       return;
     }
+    if(files.some(f=>f.size>8*1024*1024)){
+      $("amsg").textContent="हर फोटो 8 MB से छोटी रखें।";
+      return;
+    }
+    if(videoFile&&videoFile.size>25*1024*1024){
+      $("amsg").textContent="वीडियो 25 MB से छोटा रखें।";
+      return;
+    }
 
-    const imageUrl=await upload(
-      file,
-      "ads/"+Date.now()+"_"+(file?.name||"banner")
-    );
+    const stamp=Date.now();
+    const uploadedImages=await Promise.all(files.map((f,i)=>
+      upload(f,"ads/"+stamp+"_image_"+i+"_"+f.name)
+    ));
+    const uploadedVideo=videoFile?
+      await upload(videoFile,"ads/"+stamp+"_video_"+videoFile.name):"";
 
+    const oldImages=Array.isArray(old?.images)?old.images:(old?.imageUrl?[old.imageUrl]:[]);
+    const images=uploadedImages.length?uploadedImages:oldImages;
     const data={
       title:$("atitle").value.trim(),
       description:$("adesc").value.trim(),
       link:$("alink").value.trim(),
       endAt:$("aend").value,
       active:$("aactive").checked,
-      imageUrl:imageUrl||old?.imageUrl||"",
+      images,
+      imageUrl:images[0]||"",
+      videoUrl:uploadedVideo||old?.videoUrl||"",
       updatedAt:Date.now()
     };
 
@@ -512,7 +554,8 @@ adsCache=a.docs.map(d=>({id:d.id,...d.data()}));
 
 $("alist").innerHTML=adsCache.map(x=>`
 <div class="item">
-${x.imageUrl?`<img src="${safe(x.imageUrl)}" alt="">`:"📢"}
+${(Array.isArray(x.images)&&x.images[0])||x.imageUrl?`<img src="${safe((Array.isArray(x.images)&&x.images[0])||x.imageUrl)}" alt="">`:"📢"}
+${x.videoUrl?`<span class="muted">🎬 Video</span>`:""}
 <b>${safe(x.title||"Offer")}</b>
 <div class="muted">${safe(x.description||"")}</div>
 <div class="muted">${x.active?"Active":"Off"} ${x.endAt?" · End: "+safe(x.endAt):""}</div>
@@ -535,7 +578,11 @@ $("alink").value=x.link||"";
 $("aend").value=x.endAt||"";
 $("aactive").checked=x.active!==false;
 $("aphoto").value="";
-$("amsg").textContent="नई फोटो न चुनने पर पुरानी फोटो रहेगी।";
+$("avideo").value="";
+const oldImgs=Array.isArray(x.images)&&x.images.length?x.images:(x.imageUrl?[x.imageUrl]:[]);
+$("adPreview").innerHTML=oldImgs.map(src=>`<img src="${safe(src)}" alt="Current banner">`).join("")+
+  (x.videoUrl?`<video src="${safe(x.videoUrl)}" muted controls></video>`:"");
+$("amsg").textContent="नई फोटो/वीडियो चुनने पर पुराना संबंधित मीडिया बदल जाएगा; खाली छोड़ने पर पुराना रहेगा।";
 $("saveAd").textContent="बदलाव सेव करें";
 window.scrollTo({top:0,behavior:"smooth"});
 };
