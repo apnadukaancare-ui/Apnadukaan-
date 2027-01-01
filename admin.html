@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="hi">
 <head>
@@ -293,7 +292,7 @@ return String(value||"").toLowerCase().normalize("NFKC")
 }
 
 $("importCatalog").onclick=async()=>{
-if(!admin())return;
+  if(!admin())return;
 const button=$("importCatalog");
 button.disabled=true;
 $("importMsg").textContent="Firebase में सामान सेव हो रहा है...";
@@ -333,6 +332,62 @@ $("amsg").textContent="";
 $("saveAd").textContent="विज्ञापन सेव करें";
 }
 $("resetAd").onclick=resetAd;
+
+$("saveAd").onclick=async()=>{
+  if(!admin()){
+    $("amsg").textContent="पहले Admin Login करें।";
+    return;
+  }
+
+  const button=$("saveAd");
+  button.disabled=true;
+  $("amsg").textContent="विज्ञापन सेव हो रहा है...";
+
+  try{
+    const id=$("aid").value;
+    const old=adsCache.find(x=>x.id===id);
+    const file=$("aphoto").files[0];
+
+    if(!$("atitle").value.trim()){
+      $("amsg").textContent="विज्ञापन का Title लिखें।";
+      return;
+    }
+
+    const imageUrl=await upload(
+      file,
+      "ads/"+Date.now()+"_"+(file?.name||"banner")
+    );
+
+    const data={
+      title:$("atitle").value.trim(),
+      description:$("adesc").value.trim(),
+      link:$("alink").value.trim(),
+      endAt:$("aend").value,
+      active:$("aactive").checked,
+      imageUrl:imageUrl||old?.imageUrl||"",
+      updatedAt:Date.now()
+    };
+
+    if(id){
+      await updateDoc(doc(db,"ads",id),data);
+      $("amsg").textContent="विज्ञापन अपडेट हो गया ✓";
+    }else{
+      await addDoc(collection(db,"ads"),{
+        ...data,
+        createdAt:Date.now()
+      });
+      $("amsg").textContent="विज्ञापन सेव हो गया ✓";
+    }
+
+    resetAd();
+    await refresh();
+    $("amsg").textContent="विज्ञापन सेव हो गया ✓";
+  }catch(e){
+    $("amsg").textContent="विज्ञापन Error: "+(e?.message||String(e));
+  }finally{
+    button.disabled=false;
+  }
+};
 
 /* REFRESH */
 
@@ -451,4 +506,65 @@ await refresh();
 });
 
 document.querySelectorAll("[data-addel]").forEach(b=>{
-b.onclick=as
+b.onclick=async()=>{
+if(!confirm("क्या आप यह विज्ञापन Delete करना चाहते हैं?"))return;
+try{
+await deleteDoc(doc(db,"ads",b.dataset.addel));
+resetAd();
+await refresh();
+alert("विज्ञापन Delete हो गया");
+}catch(e){alert(e.message);}
+};
+});
+
+/* ORDERS - MANUAL DELETE ONLY */
+
+const o=await getDocs(
+query(collection(db,"orders"),orderBy("createdAt","desc"),limit(100))
+);
+
+$("orders").innerHTML=o.docs.map(d=>{
+const x=d.data();
+
+return `
+<div class="item">
+<b>${safe(x.customer?.name||"Customer")}</b>
+
+<div>${(x.items||[]).map(safe).join(", ")}</div>
+
+<div class="muted">
+मोबाइल: ${safe(x.customer?.phone||"")}
+<br>
+Status: ${safe(x.status||"Pending")}
+</div>
+<div class="actions">
+<button class="btn danger" data-orderdel="${safe(d.id)}">🗑️ Order Delete</button>
+</div>
+</div>
+`;
+}).join("")||"अभी कोई Order नहीं है";
+
+document.querySelectorAll("[data-orderdel]").forEach(b=>{
+b.onclick=async()=>{
+if(!confirm("क्या आप यह Order Delete करना चाहते हैं?"))return;
+try{
+await deleteDoc(doc(db,"orders",b.dataset.orderdel));
+await refresh();
+alert("Order Delete हो गया");
+}catch(e){alert("Order Delete Error: "+e.message);}
+};
+});
+
+}
+
+}catch(e){
+const message=$("msg");
+if(message){
+message.textContent="Firebase Error: "+(e?.message||String(e));
+}
+console.error("Apna Dukaan Admin error:",e);
+}
+})();
+</script>
+</body>
+</html>
