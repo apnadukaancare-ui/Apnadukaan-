@@ -33,6 +33,18 @@ h2{letter-spacing:-.3px}
 .btn:active{transform:scale(.97)}
 .item{padding:14px 0}
 #plist .item img,#alist .item img{width:74px;height:64px;object-fit:cover;border-radius:10px;margin-right:8px}
+.order-tools{display:grid;grid-template-columns:1fr 150px;gap:8px;margin:12px 0}
+.order-tools input,.order-tools select{min-width:0;padding:12px;border:1px solid #d5e2d8;border-radius:10px;font:inherit;background:#fff}
+.order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.order-stat{border-radius:13px;padding:12px;background:#edf3ff;color:#173B73}
+.order-stat b{display:block;font-size:22px}
+.order-card{border:1px solid #dce5f2;border-radius:15px;padding:14px;margin:10px 0;background:#fff}
+.order-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.order-number{font-weight:850;color:#173B73}
+.order-items{padding-left:20px;margin:10px 0}
+.order-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.order-actions select{padding:10px;border:1px solid #d5e2e8;border-radius:9px;font:inherit}
+@media(max-width:520px){.order-tools{grid-template-columns:1fr}.order-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #atitle,#adesc,#alink,#aend{background:#fff}
 .ad-help{background:#eef7f0;border:1px solid #d8eade;border-radius:12px;padding:11px;margin:10px 0;color:#365c46;font-size:13px}
 .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
@@ -161,13 +173,17 @@ Active
 </section>
 
 <section class="card">
-<h2>🛍️ Orders Management</h2>
-<div class="muted">ऑर्डर अपने आप Delete नहीं होंगे। Admin उन्हें मैन्युअल रूप से हटा सकता है।</div>
-<div id="orderStats" class="card" style="background:#eef7f0;margin:12px 0">
-<div><b>कुल ऑर्डर:</b> <span id="orderCount">0</span></div>
-<div><b>कुल बिक्री:</b> <span id="salesTotal">₹0.00</span></div>
-<div><b>आज के ऑर्डर:</b> <span id="todayCount">0</span></div>
+<h2>🛍️ Orders Dashboard</h2>
+<div class="muted">हर ग्राहक का पूरा कार्ट एक ही Order Number और एक ही कुल बिल में दिखाई देगा। ऑर्डर अपने आप Delete नहीं होंगे।</div>
+<div class="order-grid" style="margin:12px 0">
+<div class="order-stat"><b id="orderCount">0</b>कुल ऑर्डर</div>
+<div class="order-stat" style="background:#fff3df;color:#965300"><b id="newCount">0</b>नए ऑर्डर</div>
+<div class="order-stat" style="background:#e8f7ee;color:#08744b"><b id="deliveredCount">0</b>डिलीवर हुए</div>
+<div class="order-stat" style="background:#f1edff;color:#5b3a9a"><b id="todayCount">0</b>आज के ऑर्डर</div>
 </div>
+<div class="card" style="background:#eef3ff;margin:10px 0"><b>कुल बिक्री:</b> <span id="salesTotal">₹0.00</span></div>
+<div class="order-tools"><input id="orderSearch" placeholder="नाम, मोबाइल या Order Number खोजें">
+<select id="orderFilter"><option value="all">सभी ऑर्डर</option><option value="new">नए</option><option value="accepted">स्वीकार किए</option><option value="preparing">तैयार हो रहे</option><option value="delivered">डिलीवर</option><option value="cancelled">रद्द</option></select></div>
 <div id="orders">Loading...</div>
 </section>
 
@@ -213,7 +229,7 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const st=getStorage(app);
 
-let user=null,cache=[],adsCache=[],likesCache=[];
+let user=null,cache=[],adsCache=[],likesCache=[],ordersCache=[];
 
 const admin=()=>user&&user.uid===ADMIN_UID;
 
@@ -314,7 +330,8 @@ await refresh();
 }catch(e){$("pmsg").textContent="Error: "+e.message;}
 };
 
-const DEFAULT_CATALOG = [["चावल","Rice","अनाज और आटा","🍚","kg","rice chawal"],["बासमती चावल","Basmati Rice","अनाज और आटा","🍚","kg","basmati"],["सोनामसूरी चावल","Sona Masoori Rice","अनाज और आटा","🍚","kg","sona masoori"],["गेहूं","Wheat","अनाज और आटा","🌾","kg","gehun wheat"],["आटा","Wheat Flour","अनाज और आटा","🌾","kg","atta flour"],["मैदा","Maida","अनाज और आटा","🥯","kg","flour"],["सूजी","Semolina","अनाज और आटा","🌾","kg","rava"],["बेसन","Gram Flour","अनाज और आटा","🟡","kg","besan"],["मक्का","Maize","अनाज और आटा","🌽","kg","corn"],["दलिया","Broken Wheat","अनाज और आटा","🥣","kg","daliya"],["अरहर दाल","Toor Dal","दाल और राजमा","🫘","kg","arhar tur dal"],["मसूर दाल","Masoor Dal","दाल और राजमा","🫘","kg","masoor"],["मूंग दाल","Moong Dal","दाल और राजमा","🫘","kg","moong"],["चना दाल","Chana Dal","दाल और राजमा","🫘","kg","chana"],["उड़द दाल","Urad Dal","दाल और राजमा","🫘","kg","urad"],["काला चना","Black Chickpeas","दाल और राजमा","🫘","kg","kala chana"],["सफेद चना","White Chickpeas","दाल और राजमा","🫘","kg","kabuli chana"],["राजमा","Kidney Beans","दाल और राजमा","🫘","kg","rajma"],["सफेद मटर","White Peas","दाल और राजमा","🫛","kg","matar"],["सोयाबीन","Soybean","दाल और राजमा","🫘","kg","soy"],["सरसों तेल","Mustard Oil","तेल और घी","🫗","kg","mustard oil"],["रिफाइंड तेल","Refined Oil","तेल और घी","🫗","kg","refined"],["सोयाबीन तेल","Soybean Oil","तेल और घी","🫗","kg","soybean oil"],["सूरजमुखी तेल","Sunflower Oil","तेल और घी","🌻","kg","sunflower"],["देसी घी","Desi Ghee","तेल और घी","🧈","kg","ghee"],["मक्खन","Butter","तेल और घी","🧈","piece","butter"],["हल्दी","Turmeric","मसाले","🟡","kg","haldi"],["लाल मिर्च","Red Chilli","मसाले","🌶️","kg","mirchi"],["धनिया","Coriander","मसाले","🌿","kg","dhaniya"],["जीरा","Cumin","मसाले","🌱","kg","jeera"],["गरम मसाला","Garam Masala","मसाले","🥘","kg","masala"],["काली मिर्च","Black Pepper","मसाले","⚫","kg","black pepper"],["राई","Mustard Seeds","मसाले","🌱","kg","rai"],["हींग","Asafoetida","मसाले","🧂","piece","hing"],["अजवाइन","Carom Seeds","मसाले","🌿","kg","ajwain"],["मेथी दाना","Fenugreek","मसाले","🌿","kg","methi"],["नमक","Salt","रोजमर्रा की चीजें","🧂","kg","salt"],["चीनी","Sugar","रोजमर्रा की चीजें","🍬","kg","sugar"],["गुड़","Jaggery","रोजमर्रा की चीजें","🍯","kg","gud"],["चाय पत्ती","Tea","रोजमर्रा की चीजें","🍵","piece","tea chai"],["कॉफी","Coffee","रोजमर्रा की चीजें","☕","piece","coffee"],["दूध","Milk","रोजमर्रा की चीजें","🥛","piece","milk doodh"],["दही","Curd","रोजमर्रा की चीजें","🥣","piece","dahi"],["पनीर","Paneer","रोजमर्रा की चीजें","🧀","kg","paneer"],["ब्रेड","Bread","रोजमर्रा की चीजें","🍞","piece","bread"],["अंडा","Egg","रोजमर्रा की चीजें","🥚","piece","anda"],["शहद","Honey","रोजमर्रा की चीजें","🍯","piece","honey"],["पापड़","Papad","रोजमर्रा की चीजें","🫓","piece","papad"],["आलू","Potato","सब्जियां","🥔","kg","aloo"],["प्याज","Onion","सब्जियां","🧅","kg","pyaj"],["टमाटर","Tomato","सब्जियां","🍅","kg","tamatar"],["बैंगन","Brinjal","सब्जियां","🍆","kg","baingan"],["भिंडी","Lady Finger","सब्जियां","🥬","kg","bhindi"],["गोभी","Cauliflower","सब्जियां","🥦","kg","gobhi"],["पत्ता गोभी","Cabbage","सब्जियां","🥬","kg","patta gobhi"],["गाजर","Carrot","सब्जियां","🥕","kg","gajar"],["मूली","Radish","सब्जियां","🥕","kg","mooli"],["खीरा","Cucumber","सब्जियां","🥒","kg","kheera"],["लौकी","Bottle Gourd","सब्जियां","🥒","kg","lauki"],["कद्दू","Pumpkin","सब्जियां","🎃","kg","kaddu"],["करेला","Bitter Gourd","सब्जियां","🥒","kg","karela"],["परवल","Pointed Gourd","सब्जियां","🥒","kg","parwal"],["नेनुआ","Sponge Gourd","सब्जियां","🥒","kg","nenua"],["तोरई","Ridge Gourd","सब्जियां","🥒","kg","torai"],["शिमला मिर्च","Capsicum","सब्जियां","🫑","kg","shimla mirch"],["हरी मिर्च","Green Chilli","सब्जियां","🌶️","kg","hari mirch"],["लहसुन","Garlic","सब्जियां","🧄","kg","lahsun"],["अदरक","Ginger","सब्जियां","🫚","kg","adrak"],["पालक","Spinach","सब्जियां","🥬","kg","palak"],["धनिया पत्ता","Coriander Leaves","सब्जियां","🌿","kg","hara dhaniya"],["मटर","Green Peas","सब्जियां","🫛","kg","green peas"],["बीन्स","Beans","सब्जियां","🫛","kg","beans"],["चुकंदर","Beetroot","सब्जियां","🫜","kg","beet"],["मेथी पत्ता","Fenugreek Leaves","सब्जियां","🌿","kg","methi leaves"],["सेब","Apple","फल","🍎","kg","apple"],["केला","Banana","फल","🍌","kg","banana kela"],["संतरा","Orange","फल","🍊","kg","orange"],["मौसमी","Sweet Lime","फल","🍊","kg","mosambi"],["अमरूद","Guava","फल","🍐","kg","guava"],["पपीता","Papaya","फल","🍈","kg","papaya"],["अनार","Pomegranate","फल","🍎","kg","anar"],["अंगूर","Grapes","फल","🍇","kg","grapes"],["तरबूज","Watermelon","फल","🍉","kg","watermelon"],["खरबूजा","Muskmelon","फल","🍈","kg","kharbuja"],["आम","Mango","फल","🥭","kg","mango"],["नारियल","Coconut","फल","🥥","piece","nariyal"],["नींबू","Lemon","फल","🍋","kg","nimbu"],["बिस्कुट","Biscuits","नाश्ता और स्नैक्स","🍪","piece","biscuit"],["नमकीन","Namkeen","नाश्ता और स्नैक्स","🥨","piece","namkeen"],["चिप्स","Chips","नाश्ता और स्नैक्स","🍟","piece","chips"],["मैगी","Noodles","नाश्ता और स्नैक्स","🍜","piece","maggi noodles"],["चॉकलेट","Chocolate","नाश्ता और स्नैक्स","🍫","piece","chocolate"],["टॉफी","Toffee","नाश्ता और स्नैक्स","🍬","piece","toffee"],["जैम","Jam","नाश्ता और स्नैक्स","🍓","piece","jam"],["सॉस","Sauce","नाश्ता और स्नैक्स","🍅","piece","sauce ketchup"],["मुरमुरा","Puffed Rice","नाश्ता और स्नैक्स","🍚","kg","murmura"],["पोहा","Poha","नाश्ता और स्नैक्स","🥣","kg","poha"],["नहाने का साबुन","Bath Soap","साबुन और पर्सनल केयर","🧼","piece","soap"],["शैम्पू","Shampoo","साबुन और पर्सनल केयर","🧴","piece","shampoo"],["टूथपेस्ट","Toothpaste","साबुन और पर्सनल केयर","🪥","piece","toothpaste"],["टूथब्रश","Toothbrush","साबुन और पर्सनल केयर","🪥","piece","brush"],["हेयर ऑयल","Hair Oil","साबुन और पर्सनल केयर","🧴","piece","hair oil"],["कंघी","Comb","साबुन और पर्सनल केयर","💇","piece","comb"],["फेस वॉश","Face Wash","साबुन और पर्सनल केयर","🧴","piece","facewash"],["कपड़े धोने का पाउडर","Detergent Powder","घर की सफाई","🧺","piece","washing powder"],["डिशवॉश बार","Dishwash Bar","घर की सफाई","🧽","piece","bartan soap"],["फिनाइल","Phenyl","घर की सफाई","🧴","piece","phenyl"],["फ्लोर क्लीनर","Floor Cleaner","घर की सफाई","🧹","piece","cleaner"],["कचरा बैग","Garbage Bags","घर की सफाई","🗑️","piece","garbage bag"],["टिश्यू पेपर","Tissue Paper","घर की सफाई","🧻","piece","tissue"],["माचिस","Matchbox","अन्य घरेलू सामान","🔥","piece","matchbox"],["मोमबत्ती","Candle","अन्य घरेलू सामान","🕯️","piece","candle"],["अगरबत्ती","Incense Sticks","अन्य घरेलू सामान","🪔","piece","agarbatti"],["बैटरी","Battery","अन्य घरेलू सामान","🔋","piece","battery"],["एल्युमिनियम फॉइल","Aluminium Foil","अन्य घरेलू सामान","📦","piece","foil"]];
+const DEFAULT_CATALOG = [["चावल","Rice","अनाज और आटा","🍚","kg","rice chawal"],["बासमती चावल","Basmati Rice","अनाज और आटा","🍚","kg","basmati"],["सोनामसूरी चावल","Sona Masoori Rice","अनाज और आटा","🍚","kg","sona masoori"],["गेहूं","Wheat","अनाज और आटा","🌾","kg","gehun wheat"],["आटा","Wheat Flour","अनाज और आटा","🌾","kg","atta flour"],["मैदा","Maida","अनाज और आटा","🥯","kg","flour"],["सूजी","Semolina","अनाज और आटा","🌾","kg","rava"],["बेसन","Gram Flour","अनाज और आटा","🟡","kg","besan"],["मक्का","Maize","अनाज और आटा","🌽","kg","corn"],["दलिया","Broken Wheat","अनाज और आटा","🥣","kg","daliya"],["अरहर दाल","Toor Dal","दाल और राजमा","🫘","kg","arhar tur dal"],["मसूर दाल","Masoor Dal","दाल और राजमा","🫘","kg","masoor"],["मूंग दाल","Moong Dal","दाल और राजमा","🫘","kg","moong"],["चना दाल","Chana Dal","दाल और राजमा","🫘","kg","chana"],["उड़द दाल","Urad Dal","दाल और राजमा","🫘","kg","urad"],["काला चना","Black Chickpeas","दाल और राजमा","🫘","kg","kala chana"],["सफेद चना","White Chickpeas","दाल और राजमा","🫘","kg","kabuli chana"],["राजमा","Kidney Beans","दाल और राजमा","🫘","kg","rajma"],["सफेद मटर","White Peas","दाल और राजमा","🫛","kg","matar"],["सोयाबीन","Soybean","दाल और राजमा","🫘","kg","soy"],["सरसों तेल","Mustard Oil","तेल और घी","🫗","kg","mustard oil"],["रिफाइंड तेल","Refined Oil","तेल और घी","🫗","kg","refined"],["सोयाबीन तेल","Soybean Oil","तेल और घी","🫗","kg","soybean oil"],["सूरजमुखी तेल","Sunflower Oil","तेल और घी","🌻","kg","sunflower"],["देसी घी","Desi Ghee","तेल और घी","🧈","kg","ghee"],["मक्खन","Butter","तेल और घी","🧈","piece","butter"],["हल्दी","Turmeric","मसाले","🟡","kg","haldi"],["लाल मिर्च","Red Chilli","मसाले","🌶️","kg","mirchi"],["धनिया","Coriander","मसाले","🌿","kg","dhaniya"],["जीरा","Cumin","मसाले","🌱","kg","jeera"],["गरम मसाला","Garam Masala","मसाले","🥘","kg","masala"],["काली मिर्च","Black Pepper","मसाले","⚫","kg","black pepper"],["राई","Mustard Seeds","मसाले","🌱","kg","rai"],["हींग","Asafoetida","मसाले","🧂","piece","hing"],["अजवाइन","Carom Seeds","मसाले","🌿","kg","ajwain"],["मेथी दाना","Fenugreek","मसाले","🌿","kg","methi"],["नमक","Salt","रोजमर्रा की चीजें","🧂","kg","salt"],["चीनी","Sugar","रोजमर्रा की चीजें","🍬","kg","sugar"],["गुड़","Jaggery","रोजमर्रा की चीजें","🍯","kg","gud"],["चाय पत्ती","Tea","रोजमर्रा की चीजें","🍵","piece","tea chai"],["कॉफी","Coffee","रोजमर्रा की चीजें","☕","piece","coffee"],["दूध","Milk","रोजमर्रा की चीजें","🥛","piece","milk doodh"],["दही","Curd","रोजमर्रा की चीजें","🥣","piece","dahi"],["पनीर","Paneer","रोजमर्रा की चीजें","🧀","kg","paneer"],["ब्रेड","Bread","रोजमर्रा की चीजें","🍞","piece","bread"],["अंडा","Egg","रोजमर्रा की चीजें","🥚","piece","anda"],["शहद","Honey","रोजमर्रा की चीजें","🍯","piece","honey"],["पापड़","Papad","रोजमर्रा की चीजें","🫓","piece","papad"],["आलू","Potato","सब्जियां","🥔","kg","aloo"],["प्याज","Onion","सब्जियां","🧅","kg","pyaj"],["टमाटर","Tomato","सब्जियां","🍅","kg","tamatar"],["बैंगन","Brinjal","सब्जियां","🍆","kg","baingan"],["भिंडी","Lady Finger","सब्जियां","🥬","kg","bhindi"],["गोभी","Cauliflower","सब्जियां","🥦","kg","gobhi"],["पत्ता गोभी","Cabbage","सब्जियां","🥬","kg","patta gobhi"],["गाजर","Carrot","सब्जियां","🥕","kg","gajar"],["मूली","Radish","सब्जियां","🥕","kg","mooli"],["खीरा","Cucumber","सब्जियां","🥒","kg","kheera"],["लौकी","Bottle Gourd","सब्जियां","🥒","kg","lauki"],["कद्दू","Pumpkin","सब्जियां","🎃","kg","kaddu"],["करेला","Bitter Gourd","सब्जियां","🥒","kg","karela"],["परवल","Pointed Gourd","सब्जियां","🥒","kg","parwal"],["नेनुआ","Sponge Gourd","सब्जियां","🥒","kg","nenua"],["तोरई","Ridge Gourd","सब्जियां","🥒","kg","torai"],["शिमला मिर्च","Capsicum","सब्जियां","🫑","kg","shimla mirch"],["हरी मिर्च","Green Chilli","सब्जियां","🌶️","kg","hari mirch"],["लहसुन","Garlic","सब्जियां","🧄","kg","lahsun"],["अदरक","Ginger","सब्जियां","🫚","kg","adrak"],["पालक","Spinach","सब्जियां","🥬","kg","palak"],["धनिया पत्ता","Coriander Leaves","सब्जियां","🌿","kg","hara dhaniya"],["मटर","Green Peas","सब्जियां","🫛","kg","green peas"],["बीन्स","Beans","सब्जियां","🫛","kg","beans"],["चुकंदर","Beetroot","सब्जियां","🫜","kg","beet"],["मेथी पत्ता","Fenugreek Leaves","सब्जियां","🌿","kg","methi leaves"],["सेब","Apple","फल","🍎","kg","apple"],["केला","Banana","फल","🍌","kg","banana kela"],["संतरा","Orange","फल","🍊","kg","orange"],["मौसमी","Sweet Lime","फल","🍊","kg","mosambi"],["अमरूद","Guava","फल","🍐","kg","guava"],["पपीता","Papaya","फल","🍈","kg","papaya"],["अनार","Pomegranate","फल","🍎","kg","anar"],["अंगूर","Grapes","फल","🍇","kg","grapes"],["तरबूज","Watermelon","फल","🍉","kg","watermelon"],["खरबूजा","Muskmelon","फल","🍈","kg","kharbuja"],["आम","Mango","फल","🥭","kg","mango"],["नारियल","Coconut","फल","🥥","piece","nariyal"],["नींबू","Lemon","फल","🍋","kg","nimbu"],["बिस्कुट","Biscuits","नाश्ता और स्नैक्स","🍪","piece","biscuit"],["नमकीन","Namkeen","नाश्ता और स्नैक्स","🥨","piece","namkeen"],["चिप्स","Chips","नाश्ता और स्नैक्स","🍟","piece","chips"],["मैगी","Noodles","नाश्ता और स्नैक्स","🍜","piece","maggi noodles"],["चॉकलेट","Chocolate","नाश्ता और स्नैक्स","🍫","piece","chocolate"],["टॉफी","Toffee","नाश्ता और स्नैक्स","🍬","piece","toffee"],["जैम","Jam","नाश्ता और स्नैक्स","🍓","piece","jam"],["सॉस","Sauce","नाश्ता और स्नैक्स","🍅","piece","sauce ketchup"],["मुरमुरा","Puffed Rice","नाश्ता और स्नैक्स","🍚","kg","murmura"],["पोहा","Poha","नाश्ता और स्नैक्स","🥣","kg","poha"],["नहाने का साबुन","Bath Soap","साबुन और पर्सनल केयर","🧼","piece","soap"],["शैम्पू","Shampoo","साबुन और पर्सनल केयर","🧴","piece","shampoo"],["टूथपेस्ट","Toothpaste","साबुन और पर्सनल केयर","🪥","piece","toothpaste"],["टूथब्रश","Toothbrush","साबुन और पर्सनल केयर","🪥","piece","brush"],["हेयर ऑयल","Hair Oil","साबुन और पर्सनल केयर","🧴","piece","hair oil"],["कंघी","Comb","साबुन और पर्सनल केयर","💇","piece","comb"],["फेस वॉश","Face Wash","साबुन और पर्सनल केयर","🧴","piece","facewash"],["कपड़े धोने का पाउडर","Detergent Powder","घर की सफाई","🧺","piece","washing powder"],["डिशवॉश बार","Dishwash Bar","घर की सफाई","🧽","piece","bartan soap"],["फिनाइल","Phenyl","घर की सफाई","🧴","piece","phenyl"],["फ्लोर क्लीनर","Floor Cleaner","घर की सफाई","🧹","piece","cleaner"],["कचरा बैग","Garbage Bags","घर की सफाई","🗑️","piece","garbage bag"],["टिश्यू पेपर","Tissue Paper","घर की सफाई","🧻","piece","tissue"],["माचिस","Matchbox","अन्य घरेलू सामान","🔥","piece","matchbox"],["मोमबत्ती","Candle","अन्य घरेलू सामान","🕯️","piece","candle"],["अगरबत्ती","Incense Sticks","अन्य घरेलू सामान","🪔","piece","agarbatti"],["बैटरी","Battery","अन्य घरेलू सामान","🔋","piece","battery"],["एल्युमिनियम फॉइल","Aluminium
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Foil","अन्य घरेलू सामान","📦","piece","foil"]];
 
 
 function normName(value){
@@ -331,7 +348,7 @@ button.disabled=true;
 $("importMsg").textContent="Firebase में सामान सेव हो रहा है...";
 try{
 const snap=await getDocs(collection(db,"products"));
-  const existing=new Set(
+const existing=new Set(
 snap.docs.map(d=>normName(d.data().name)).filter(Boolean)
 );
 let added=0, skipped=0;
@@ -568,7 +585,8 @@ adsCache=a.docs.map(d=>({id:d.id,...d.data()}));
 
 $("alist").innerHTML=adsCache.map(x=>`
 <div class="item">
-${(Array.isArray(x.images)&&x.images[0])||x.imageUrl?`<img src="${safe((Array.isArray(x.images)&&x.images[0])||x.imageUrl)}" alt="">`:"📢"}
+${(Array.isArray(x.images)&&x.images[0])||x.imageUrl?`<img src="${safe((Array.isArray(x.images)&&x.images[0])||x.imageUrl)}"
+alt="">`:"📢"}
 ${x.videoUrl?`<span class="muted">🎬 Video</span>`:""}
 <b>${safe(x.title||"Offer")}</b>
 <div class="muted">${safe(x.description||"")}</div>
@@ -625,46 +643,59 @@ alert("विज्ञापन Delete हो गया");
 };
 });
 
-/* ORDERS - MANUAL DELETE ONLY */
-
-const o=await getDocs(
-query(collection(db,"orders"),orderBy("createdAt","desc"))
-);
-
-const allOrders=o.docs.map(d=>({id:d.id,...d.data()}));
-const totalSales=allOrders.reduce((sum,x)=>sum+Number(x.total||0),0);
-const today=new Date(); today.setHours(0,0,0,0);
-const todayOrders=allOrders.filter(x=>{
-const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);
-return dt&&dt>=today;
-}).length;
+/* ORDERS DASHBOARD */
+const o=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc")));
+ordersCache=o.docs.map(d=>({id:d.id,...d.data()}));
+const allOrders=ordersCache;
+const totalSales=allOrders.filter(x=>x.status!=="cancelled").reduce((sum,x)=>sum+Number(x.total||0),0);
+const today=new Date();today.setHours(0,0,0,0);
+const todayOrders=allOrders.filter(x=>{const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);return dt&&dt>=today;}).length;
 $("orderCount").textContent=allOrders.length;
 $("salesTotal").textContent="₹"+totalSales.toFixed(2);
-  $("todayCount").textContent=todayOrders;
+$("todayCount").textContent=todayOrders;
+$("newCount").textContent=allOrders.filter(x=>(x.status||"new")==="new").length;
+$("deliveredCount").textContent=allOrders.filter(x=>x.status==="delivered").length;
+renderOrders();
 
-$("orders").innerHTML=allOrders.map(x=>{
-const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);
-const dateText=dt&&!isNaN(dt)?dt.toLocaleString("hi-IN"):"";
-return `
-<div class="item">
-<b>${safe(x.customer?.name||"Customer")}</b>
-<div class="price">ऑर्डर कुल: ₹${Number(x.total||0).toFixed(2)}</div>
-<div>${(x.items||[]).map(safe).join(", ")}</div>
-<div class="muted">मोबाइल: ${safe(x.customer?.phone||"")}<br>पता: ${safe(x.customer?.address||"")}<br>Status: ${safe(x.status||"Pending")} ${dateText?"<br>"+safe(dateText):""}</div>
-<div class="actions"><button class="btn danger" data-orderdel="${safe(x.id)}">🗑️ Order Delete</button></div>
-</div>`;
-}).join("")||"अभी कोई Order नहीं है";
-
-document.querySelectorAll("[data-orderdel]").forEach(b=>{
-b.onclick=async()=>{
-if(!confirm("क्या आप यह Order Delete करना चाहते हैं?"))return;
-try{
-await deleteDoc(doc(db,"orders",b.dataset.orderdel));
-await refresh();
-alert("Order Delete हो गया");
-}catch(e){alert("Order Delete Error: "+e.message);}
-};
-});
+function renderOrders(){
+ const q=String($("orderSearch")?.value||"").trim().toLowerCase(),f=$("orderFilter")?.value||"all";
+ const rows=ordersCache.filter(x=>{
+  const s=x.status||"new";
+  return (f==="all"||s===f)&&[x.orderNumber,x.customer?.name,x.customer?.phone,x.customer?.address,x.id].join(" ").toLowerCase().includes(q);
+ });
+ $("orders").innerHTML=rows.map(x=>{
+  const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);
+  const dateText=dt&&!isNaN(dt)?dt.toLocaleString("hi-IN"):"";
+  const number=x.orderNumber||("AD-"+String(x.id).slice(-6).toUpperCase()),status=x.status||"new";
+  const statusHindi={new:"नया ऑर्डर",accepted:"स्वीकार किया",preparing:"तैयार हो रहा है",delivered:"डिलीवर हो गया",cancelled:"रद्द"}[status]||status;
+  const items=(x.items||[]).map(it=>{
+   if(typeof it==="string")return `<li>${safe(it)}</li>`;
+   return `<li><b>${safe(it.name||"सामान")}</b> — ${safe(it.displayQty||`${it.qty||0} ${it.unitLabel||"पीस"}`)} — ${it.priceKnown?"₹"+Number(it.lineTotal||0).toFixed(2):"कीमत दुकान पर तय होगी"}</li>`;
+  }).join("");
+  return `<article class="order-card">
+   <div class="order-head"><div><div class="order-number">Order ${safe(number)}</div><b>${safe(x.customer?.name||"ग्राहक")}</b></div><div style="font-size:19px;font-weight:850;color:#173B73">₹${Number(x.total||0).toFixed(2)}</div></div>
+   <div class="muted">${safe(dateText)}</div><div style="margin-top:8px"><b>ग्राहक का कुल बिल: ₹${Number(x.total||0).toFixed(2)}</b></div>
+   <ul class="order-items">${items}</ul>
+   <div class="muted">मोबाइल: ${safe(x.customer?.phone||"")}<br>पता: ${safe(x.customer?.address||"")}<br>नोट: ${safe(x.note||"")}</div>
+   <div style="margin-top:10px"><b>स्थिति:</b> ${safe(statusHindi)}</div>
+   <div class="order-actions"><select data-orderstatus="${safe(x.id)}">
+    <option value="new" ${status==="new"?"selected":""}>नया</option><option value="accepted" ${status==="accepted"?"selected":""}>स्वीकार किया</option><option value="preparing" ${status==="preparing"?"selected":""}>तैयार हो रहा है</option><option value="delivered" ${status==="delivered"?"selected":""}>डिलीवर हो गया</option><option value="cancelled" ${status==="cancelled"?"selected":""}>रद्द</option>
+   </select><button class="btn danger" data-orderdel="${safe(x.id)}">🗑️ Delete</button></div>
+  </article>`;
+ }).join("")||"इस खोज / फिल्टर में कोई ऑर्डर नहीं मिला।";
+ document.querySelectorAll("[data-orderstatus]").forEach(el=>el.onchange=async()=>{
+  if(!admin())return;
+  try{await updateDoc(doc(db,"orders",el.dataset.orderstatus),{status:el.value});await refresh();}
+  catch(e){alert("स्थिति अपडेट नहीं हुई: "+e.message);}
+ });
+ document.querySelectorAll("[data-orderdel]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("क्या आप यह Order Delete करना चाहते हैं?"))return;
+  try{await deleteDoc(doc(db,"orders",b.dataset.orderdel));await refresh();alert("Order Delete हो गया");}
+  catch(e){alert("Order Delete Error: "+e.message);}
+ });
+}
+$("orderSearch").oninput=renderOrders;
+$("orderFilter").onchange=renderOrders;
 
 }
 
