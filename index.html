@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -136,133 +135,6 @@ const categories=[
 
 let db,uid,products=[],cart={},active="सभी";
 
-const raw=[
-["चावल","Rice","अनाज और आटा","🍚","kg","rice chawal"],
-["बासमती चावल","Basmati Rice","अनाज और आटा","🍚","kg","basmati"],
-["सोनामसूरी चावल","Sona Masoori Rice","अनाज और आटा","🍚","kg","sona masoori"],
-["गेहूं","Wheat","अनाज और आटा","🌾","kg","gehun wheat"],
-["आटा","Wheat Flour","अनाज और आटा","🌾","kg","atta flour"],
-["मैदा","Maida","अनाज और आटा","🥯","kg","flour"],
-["सूजी","Semolina","अनाज और आटा","🌾","kg","rava"],
-["बेसन","Gram Flour","अनाज और आटा","🟡","kg","besan"],
-["मक्का","Maize","अनाज और आटा","🌽","kg","corn"],
-["दलिया","Broken Wheat","अनाज और आटा","🥣","kg","daliya"],
-
-["अरहर दाल","Toor Dal","दाल और राजमा","🫘","kg","arhar tur dal"],
-["मसूर दाल","Masoor Dal","दाल और राजमा","🫘","kg","masoor"],
-["मूंग दाल","Moong Dal","दाल और राजमा","🫘","kg","moong"],
-["चना दाल","Chana Dal","दाल और राजमा","🫘","kg","chana"],
-["उड़द दाल","Urad Dal","दाल और राजमा","🫘","kg","urad"],
-["काला चना","Black Chickpeas","दाल और राजमा","🫘","kg","kala chana"],
-["सफेद चना","White Chickpeas","दाल और राजमा","🫘","kg","kabuli chana"],
-["राजमा","Kidney Beans","दाल और राजमा","🫘","kg","rajma"],
-["सफेद मटर","White Peas","दाल और राजमा","🫛","kg","matar"],
-["सोयाबीन","Soybean","दाल और राजमा","🫘","kg","soy"],
-
-["सरसों तेल","Mustard Oil","तेल और घी","🫗","kg","mustard oil"],
-["रिफाइंड तेल","Refined Oil","तेल और घी","🫗","kg","refined"],
-["सोयाबीन तेल","Soybean Oil","तेल और घी","🫗","kg","soybean oil"],
-["सूरजमुखी तेल","Sunflower Oil","तेल और घी","🌻","kg","sunflower"],
-["देसी घी","Desi Ghee","तेल और घी","🧈","kg","ghee"],
-["मक्खन","Butter","तेल और घी","🧈","piece","butter"],
-
-["हल्दी","Turmeric","मसाले","🟡","kg","haldi"],
-["लाल मिर्च","Red Chilli","मसाले","🌶️","kg","mirchi"],
-["धनिया","Coriander","मसाले","🌿","kg","dhaniya"],
-["जीरा","Cumin","मसाले","🌱","kg","jeera"],
-["गरम मसाला","Garam Masala","मसाले","🥘","kg","masala"],
-["काली मिर्च","Black Pepper","मसाले","⚫","kg","black pepper"],
-["राई","Mustard Seeds","मसाले","🌱","kg","rai"],
-["हींग","Asafoetida","मसाले","🧂","piece","hing"],
-["अजवाइन","Carom Seeds","मसाले","🌿","kg","ajwain"],
-["मेथी दाना","Fenugreek","मसाले","🌿","kg","methi"],
-
-["नमक","Salt","रोजमर्रा की चीजें","🧂","kg","salt"],
-["चीनी","Sugar","रोजमर्रा की चीजें","🍬","kg","sugar"],
-["गुड़","Jaggery","रोजमर्रा की चीजें","🍯","kg","gud"],
-["चाय पत्ती","Tea","रोजमर्रा की चीजें","🍵","piece","tea chai"],
-["कॉफी","Coffee","रोजमर्रा की चीजें","☕","piece","coffee"],
-["दूध","Milk","रोजमर्रा की चीजें","🥛","piece","milk doodh"],
-["दही","Curd","रोजमर्रा की चीजें","🥣","piece","dahi"],
-["पनीर","Paneer","रोजमर्रा की चीजें","🧀","kg","paneer"],
-["ब्रेड","Bread","रोजमर्रा की चीजें","🍞","piece","bread"],
-["अंडा","Egg","रोजमर्रा की चीजें","🥚","piece","anda"],
-["शहद","Honey","रोजमर्रा की चीजें","🍯","piece","honey"],
-["पापड़","Papad","रोजमर्रा की चीजें","🫓","piece","papad"],
-
-["आलू","Potato","सब्जियां","🥔","kg","aloo"],
-["प्याज","Onion","सब्जियां","🧅","kg","pyaj"],
-["टमाटर","Tomato","सब्जियां","🍅","kg","tamatar"],
-["बैंगन","Brinjal","सब्जियां","🍆","kg","baingan"],
-["भिंडी","Lady Finger","सब्जियां","🥬","kg","bhindi"],
-["गोभी","Cauliflower","सब्जियां","🥦","kg","gobhi"],
-["पत्ता गोभी","Cabbage","सब्जियां","🥬","kg","patta gobhi"],
-["गाजर","Carrot","सब्जियां","🥕","kg","gajar"],
-["मूली","Radish","सब्जियां","🥕","kg","mooli"],
-["खीरा","Cucumber","सब्जियां","🥒","kg","kheera"],
-["लौकी","Bottle Gourd","सब्जियां","🥒","kg","lauki"],
-["कद्दू","Pumpkin","सब्जियां","🎃","kg","kaddu"],
-["करेला","Bitter Gourd","सब्जियां","🥒","kg","karela"],
-["परवल","Pointed Gourd","सब्जियां","🥒","kg","parwal"],
-["नेनुआ","Sponge Gourd","सब्जियां","🥒","kg","nenua"],
-["तोरई","Ridge Gourd","सब्जियां","🥒","kg","torai"],
-["शिमला मिर्च","Capsicum","सब्जियां","🫑","kg","shimla mirch"],
-["हरी मिर्च","Green Chilli","सब्जियां","🌶️","kg","hari mirch"],
-["लहसुन","Garlic","सब्जियां","🧄","kg","lahsun"],
-["अदरक","Ginger","सब्जियां","🫚","kg","adrak"],
-["पालक","Spinach","सब्जियां","🥬","kg","palak"],
-["धनिया पत्ता","Coriander Leaves","सब्जियां","🌿","kg","hara dhaniya"],
-["मटर","Green Peas","सब्जियां","🫛","kg","green peas"],
-["बीन्स","Beans","सब्जियां","🫛","kg","beans"],
-["चुकंदर","Beetroot","सब्जियां","🫜","kg","beet"],
-["मेथी पत्ता","Fenugreek Leaves","सब्जियां","🌿","kg","methi leaves"],
-
-["सेब","Apple","फल","🍎","kg","apple"],
-["केला","Banana","फल","🍌","kg","banana kela"],
-["संतरा","Orange","फल","🍊","kg","orange"],
-["मौसमी","Sweet Lime","फल","🍊","kg","mosambi"],
-["अमरूद","Guava","फल","🍐","kg","guava"],
-["पपीता","Papaya","फल","🍈","kg","papaya"],
-["अनार","Pomegranate","फल","🍎","kg","anar"],
-["अंगूर","Grapes","फल","🍇","kg","grapes"],
-["तरबूज","Watermelon","फल","🍉","kg","watermelon"],
-["खरबूजा","Muskmelon","फल","🍈","kg","kharbuja"],
-["आम","Mango","फल","🥭","kg","mango"],
-["नारियल","Coconut","फल","🥥","piece","nariyal"],
-["नींबू","Lemon","फल","🍋","kg","nimbu"],
-
-["बिस्कुट","Biscuits","नाश्ता और स्नैक्स","🍪","piece","biscuit"],
-["नमकीन","Namkeen","नाश्ता और स्नैक्स","🥨","piece","namkeen"],
-["चिप्स","Chips","नाश्ता और स्नैक्स","🍟","piece","chips"],
-["मैगी","Noodles","नाश्ता और स्नैक्स","🍜","piece","maggi noodles"],
-["चॉकलेट","Chocolate","नाश्ता और स्नैक्स","🍫","piece","chocolate"],
-["टॉफी","Toffee","नाश्ता और स्नैक्स","🍬","piece","toffee"],
-["जैम","Jam","नाश्ता और स्नैक्स","🍓","piece","jam"],
-["सॉस","Sauce","नाश्ता और स्नैक्स","🍅","piece","sauce ketchup"],
-["मुरमुरा","Puffed Rice","नाश्ता और स्नैक्स","🍚","kg","murmura"],
-["पोहा","Poha","नाश्ता और स्नैक्स","🥣","kg","poha"],
-
-["नहाने का साबुन","Bath Soap","साबुन और पर्सनल केयर","🧼","piece","soap"],
-["शैम्पू","Shampoo","साबुन और पर्सनल केयर","🧴","piece","shampoo"],
-["टूथपेस्ट","Toothpaste","साबुन और पर्सनल केयर","🪥","piece","toothpaste"],
-["टूथब्रश","Toothbrush","साबुन और पर्सनल केयर","🪥","piece","brush"],
-["हेयर ऑयल","Hair Oil","साबुन और पर्सनल केयर","🧴","piece","hair oil"],
-["कंघी","Comb","साबुन और पर्सनल केयर","💇","piece","comb"],
-["फेस वॉश","Face Wash","साबुन और पर्सनल केयर","🧴","piece","facewash"],
-
-["कपड़े धोने का पाउडर","Detergent Powder","घर की सफाई","🧺","piece","washing powder"],
-["डिशवॉश बार","Dishwash Bar","घर की सफाई","🧽","piece","bartan soap"],
-["फिनाइल","Phenyl","घर की सफाई","🧴","piece","phenyl"],
-["फ्लोर क्लीनर","Floor Cleaner","घर की सफाई","🧹","piece","cleaner"],
-["कचरा बैग","Garbage Bags","घर की सफाई","🗑️","piece","garbage bag"],
-["टिश्यू पेपर","Tissue Paper","घर की सफाई","🧻","piece","tissue"],
-
-["माचिस","Matchbox","अन्य घरेलू सामान","🔥","piece","matchbox"],
-["मोमबत्ती","Candle","अन्य घरेलू सामान","🕯️","piece","candle"],
-["अगरबत्ती","Incense Sticks","अन्य घरेलू सामान","🪔","piece","agarbatti"],
-["बैटरी","Battery","अन्य घरेलू सामान","🔋","piece","battery"],
-["एल्युमिनियम फॉइल","Aluminium Foil","अन्य घरेलू सामान","📦","piece","foil"]
-];
 
 function norm(s){
 return String(s||"").toLowerCase().normalize("NFKC")
@@ -286,39 +158,6 @@ if(u.includes("piece")||u.includes("पीस"))return false;
 return ["अनाज और आटा","दाल और राजमा","सब्जियां","फल","तेल और घी","मसाले"].includes(p.category);
 }
 
-// Built-in catalogue + Firebase catalogue
-const defaults=raw.map((p,i)=>({
-id:"catalog"+i,
-name:p[0],
-english:p[1],
-category:p[2],
-emoji:p[3],
-unit:p[4],
-priceUnit:p[4],
-aliases:p[5],
-active:true
-}));
-
-function mergeProducts(firebaseProducts){
-const map=new Map();
-
-defaults.forEach(p=>map.set(norm(p.name),p));
-
-firebaseProducts.forEach(p=>{
-const key=norm(p.name);
-if(!key)return;
-const old=map.get(key);
-map.set(key,{
-...(old||{}),
-...p,
-id:p.id,
-emoji:p.emoji||old?.emoji||"🛒",
-active:p.active!==false
-});
-});
-
-return [...map.values()].filter(p=>p.active!==false);
-}
 
 function render(){
 let q=norm($("q").value);
@@ -575,7 +414,7 @@ onSnapshot(
       ...doc.data()
     }));
 
-    products = mergeProducts(firebaseProducts);
+    products = firebaseProducts.filter(p => p.active !== false);
 
     render();
     countCart();
