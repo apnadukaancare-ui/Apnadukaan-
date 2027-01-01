@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08744b">
+<meta name="theme-color" content="#102A56">
 <title>Apna Dukaan</title>
 
 <style>
@@ -183,6 +183,261 @@ main{max-width:950px;margin:auto;padding:14px}
 #productDetail .detail-buy input{width:105px}
 .like-row{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 0;border-top:1px solid #e5eee7;border-bottom:1px solid #e5eee7}.like-btn{border:1px solid #f1c6cf;background:#fff5f7;color:#c21845;border-radius:24px;padding:10px 16px;font:inherit;font-weight:750}.like-btn.liked{background:#e60023;border-color:#e60023;color:#fff;box-shadow:0 2px 8px #e6002333}.like-count{color:#69766e;font-size:14px}
 
+
+/* Premium storefront polish */
+body{background:#f5f8f5}
+header{background:linear-gradient(135deg,#08744b,#064b34);box-shadow:0 8px 24px #064b3418}
+.brand{letter-spacing:-.4px}
+.hero{background:linear-gradient(125deg,#e6f5eb,#f4fbf6);border:1px solid #dceee2;padding:20px}
+.search input{background:#fff;box-shadow:0 3px 12px #173d2510}
+.item{box-shadow:0 5px 18px #173d2509;transition:transform .18s,box-shadow .18s}
+.item:active{transform:scale(.985);box-shadow:0 2px 8px #173d2515}
+.photo,.emoji{height:132px}
+.chip{box-shadow:0 2px 7px #173d2508}
+.bottom{box-shadow:0 8px 25px #064b3430}
+.ad-wrap{position:relative;margin:14px 0 18px;border-radius:19px;overflow:hidden;background:#e5f2e9;box-shadow:0 8px 22px #123b2415;touch-action:pan-y}
+.ad-track{display:flex;overflow:hidden;scroll-behavior:smooth}
+.ad-slide{position:relative;flex:0 0 100%;min-width:100%;height:clamp(150px,39vw,260px);background:linear-gradient(135deg,#dff2e6,#f4f8ff);cursor:pointer;overflow:hidden}
+.ad-slide img,.ad-slide video{width:100%;height:100%;object-fit:cover;display:block}
+.ad-copy{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 14px;color:white;background:linear-gradient(transparent,#001b12c9);text-shadow:0 1px 3px #0008}
+.ad-copy b{display:block;font-size:19px}
+.ad-copy span{font-size:13px}
+.ad-dots{position:absolute;right:12px;bottom:10px;display:flex;gap:5px;z-index:2}
+.ad-dot{width:7px;height:7px;border-radius:9px;background:#ffffff99;border:0;padding:0}
+.ad-dot.active{width:20px;background:white}
+.ad-label{position:absolute;top:10px;left:10px;background:#ffffffdf;color:#07583b;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:800;z-index:2}
+@media(min-width:700px){.ad-slide{height:260px}.photo,.emoji{height:155px}}
+
+
+/* Royal Blue + White premium theme */
+:root{
+  --royal:#2457D6;
+  --royal-dark:#173B8F;
+  --royal-deep:#102B68;
+  --blue-soft:#EAF1FF;
+  --blue-pale:#F5F8FF;
+  --blue-border:#D7E2F5;
+  --ink:#17233B;
+  --muted:#66758F;
+}
+body{background:#F5F8FF;color:var(--ink)}
+header{background:linear-gradient(135deg,#2457D6 0%,#173B8F 58%,#102B68 100%);color:#fff;box-shadow:0 8px 24px #173B8F24}
+.btn{background:var(--royal);color:#fff}
+.light{background:#EEF3FF;color:var(--royal-dark)}
+.hero{background:linear-gradient(125deg,#EAF1FF,#F7F9FF);border:1px solid var(--blue-border)}
+.hero p,.muted,.detail-desc{color:var(--muted)}
+.search input,.field input,.field textarea,.detail-buy input,.detail-buy select,.qty,.unit{border-color:var(--blue-border)}
+.search input{background:#fff;box-shadow:0 3px 12px #173B8F10}
+.chip{border-color:var(--blue-border);box-shadow:0 2px 7px #173B8F0A}
+.chip.active{background:var(--royal);color:#fff}
+.item{border-color:var(--blue-border);box-shadow:0 5px 18px #173B8F0D}
+.price,.status{color:var(--royal-dark)}
+.bottom{background:linear-gradient(120deg,#173B8F,#102B68);box-shadow:0 8px 25px #173B8F35}
+.emoji,.detail-emoji{background:linear-gradient(135deg,#EAF1FF,#F7F9FF)}
+.detail-photo{background:#F1F5FF}
+#productDetail .detail-bar{border-bottom-color:var(--blue-border)}
+#productDetail .detail-buy{border-top-color:var(--blue-border);background:#fff}
+#productDetail .detail-buy{box-shadow:0 -5px 18px #173B8F0A}
+.like-row{border-top-color:var(--blue-border);border-bottom-color:var(--blue-border)}
+.ad-wrap{background:#EAF1FF;box-shadow:0 8px 22px #173B8F18}
+.ad-slide{background:linear-gradient(135deg,#DCE8FF,#F5F8FF)}
+.ad-label{color:var(--royal-dark)}
+.address{background:#ffffff24}
+.danger{background:#b42318;color:#fff}
+
+
+/* Apna Dukaan — premium navy, white and ice-blue visual system */
+:root{
+  --navy:#102A56;
+  --navy2:#173B73;
+  --blue:#2F65C8;
+  --ice:#EEF4FF;
+  --ice2:#F7F9FE;
+  --line:#DFE7F3;
+  --ink:#17243A;
+  --muted:#6B7890;
+  --gold:#F2A93B;
+}
+html{background:var(--ice2);scroll-behavior:smooth}
+body{
+  background:linear-gradient(180deg,#F4F7FD 0%,#FFFFFF 38%,#F7F9FE 100%);
+  color:var(--ink);
+  letter-spacing:.05px;
+}
+header{
+  background:linear-gradient(135deg,#102A56 0%,#173B73 65%,#24539A 100%);
+  color:#fff;
+  padding:18px 18px 20px;
+  border-radius:0 0 25px 25px;
+  box-shadow:0 9px 25px rgba(16,42,86,.16);
+}
+.brand{font-size:25px;letter-spacing:-.35px}
+header .btn.light{
+  background:#fff;
+  color:var(--navy);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+.address{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:15px;
+  padding:13px 14px;
+}
+main{max-width:1000px;padding:15px}
+.hero{
+  background:linear-gradient(120deg,#E8F0FF 0%,#F7FAFF 100%);
+  border:1px solid #DCE7FA;
+  border-radius:20px;
+  padding:19px;
+  margin:16px 0;
+  box-shadow:0 5px 18px rgba(28,66,125,.055);
+}
+.hero h2{color:var(--navy);font-size:21px;letter-spacing:-.25px}
+.hero p{color:#66758F;line-height:1.5}
+.search{gap:9px;margin:10px 0 4px}
+.search input{
+  background:#fff;
+  border:1px solid #D9E3F2;
+  border-radius:15px;
+  padding:15px 16px;
+  color:var(--ink);
+  box-shadow:0 3px 12px rgba(16,42,86,.045);
+  outline:none;
+}
+.search input:focus,.field input:focus,.field textarea:focus{
+  border-color:#7FA3E7;
+  box-shadow:0 0 0 3px rgba(47,101,200,.10);
+}
+.chips{gap:9px;padding:12px 0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  border:1px solid #DCE5F2;
+  border-radius:24px;
+  background:#fff;
+  color:#31425E;
+  padding:10px 15px;
+  box-shadow:0 2px 7px rgba(16,42,86,.035);
+}
+.chip.active{
+  background:var(--navy);
+  border-color:var(--navy);
+  color:#fff;
+  box-shadow:0 4px 11px rgba(16,42,86,.16);
+}
+.grid{gap:12px}
+.item{
+  background:#fff;
+  border:1px solid #E1E8F2;
+  border-radius:17px;
+  padding:10px;
+  box-shadow:0 5px 16px rgba(22,48,87,.055);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+.item:active{transform:scale(.985);box-shadow:0 2px 8px rgba(22,48,87,.08)}
+.photo,.emoji{
+  height:clamp(112px,28vw,155px);
+  border-radius:12px;
+}
+.photo{background:#F2F6FD;object-fit:contain}
+.emoji{
+  background:linear-gradient(145deg,#EAF1FF,#F8FAFF);
+  color:var(--navy);
+}
+.item h3,.item b{color:#172B4D}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}
+.price{color:#173B73;font-size:16px;font-weight:800}
+.qty,.unit{
+  background:#fff;
+  border:1px solid #DCE5F2;
+  border-radius:10px;
+}
+.btn{
+  background:linear-gradient(135deg,#2459B5,#173B73);
+  color:#fff;
+  border-radius:12px;
+  box-shadow:0 3px 9px rgba(23,59,115,.12);
+}
+.btn.light{
+  background:#EAF1FF;
+  color:#173B73;
+  box-shadow:none;
+}
+.btn.danger{background:#B42332;color:#fff}
+.bottom{
+  background:linear-gradient(110deg,#102A56,#173B73);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:17px;
+  box-shadow:0 9px 24px rgba(16,42,86,.22);
+  padding:14px 15px;
+}
+.modal{background:rgba(7,18,40,.58);backdrop-filter:blur(3px)}
+.sheet{
+  background:#fff;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 -8px 35px rgba(8,24,55,.15);
+}
+.field input,.field textarea{
+  border:1px solid #DCE5F2;
+  border-radius:11px;
+  background:#fff;
+}
+.cartline{border-bottom:1px solid #E8EDF5}
+.total{color:var(--navy)}
+.status{color:#2459B5}
+.detail-photo,.detail-emoji{
+  background:linear-gradient(145deg,#EDF3FF,#F8FAFF);
+  border:1px solid #E4EBF7;
+}
+#productDetail .detail-bar{
+  border-bottom:1px solid #E5EBF5;
+}
+#productDetail .detail-buy{
+  border-top:1px solid #E5EBF5;
+  box-shadow:0 -5px 18px rgba(16,42,86,.045);
+}
+.detail-title{color:var(--navy)}
+.detail-desc{color:#68768D}
+.like-row{border-color:#E4EAF4}
+.like-btn{
+  border:1px solid #E2D5DC;
+  background:#FFF8FA;
+  color:#B4234A;
+  border-radius:24px;
+}
+.like-btn.liked,.like-btn[aria-pressed="true"]{
+  background:#D91F4B;
+  border-color:#D91F4B;
+  color:#fff;
+}
+.ad-wrap{
+  background:#EAF1FF;
+  border:1px solid #DCE7F8;
+  border-radius:18px;
+  box-shadow:0 7px 20px rgba(16,42,86,.10);
+  overflow:hidden;
+}
+.ad-slide{
+  background:linear-gradient(135deg,#DCE8FF,#F8FAFF);
+}
+.ad-slide img,.ad-slide video{border-radius:14px}
+.ad-label{
+  background:rgba(16,42,86,.88);
+  color:#fff;
+  border-radius:20px;
+}
+.ad-copy{
+  background:linear-gradient(90deg,rgba(10,31,68,.82),rgba(10,31,68,.05));
+  color:#fff;
+}
+.ad-dot{background:#AABBD8}
+.ad-dot.active{background:#173B73}
+#sync{color:#526581}
+@media(min-width:650px){
+  .item:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(22,48,87,.09)}
+}
+
 </style>
 </head>
 
@@ -263,7 +518,7 @@ main{max-width:950px;margin:auto;padding:14px}
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,serverTimestamp,onSnapshot,doc,setDoc,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{firebaseConfig}from"./firebase-config.js";
+  import{firebaseConfig}from"./firebase-config.js";
 
 const $=id=>document.getElementById(id);
 
@@ -642,6 +897,61 @@ let url=number?
 window.open(url,"_blank");
 };
 
+
+/* Advertisement carousel: images and short videos are loaded from Firestore */
+let adSlides=[],adIndex=0,adTimer=null;
+function renderAds(records){
+  const now=new Date();
+  adSlides=[];
+  records.filter(a=>{
+    if(a.active===false)return false;
+    if(a.endAt){
+      const end=new Date(a.endAt+"T23:59:59");
+      if(!isNaN(end)&&end<now)return false;
+    }
+    return true;
+  }).forEach(a=>{
+    const imgs=Array.isArray(a.images)&&a.images.length?a.images:(a.imageUrl?[a.imageUrl]:[]);
+    if(a.videoUrl)adSlides.push({ad:a,type:"video",src:a.videoUrl});
+    imgs.forEach(src=>adSlides.push({ad:a,type:"image",src}));
+  });
+  const host=$("ad");
+  if(!adSlides.length){
+    host.innerHTML="";
+    if(adTimer){clearInterval(adTimer);adTimer=null;}
+    return;
+  }
+  adIndex=0;
+  host.innerHTML=`<div class="ad-wrap" id="adWrap">
+    <div class="ad-track" id="adTrack">
+      ${adSlides.map((s,i)=>`<div class="ad-slide" data-adslide="${i}" ${s.ad.link?'role="link" tabindex="0"':''}>
+        ${s.type==="video"?`<video src="${safe(s.src)}" muted playsinline autoplay loop preload="metadata"></video>`:`<img src="${safe(s.src)}" alt="${safe(s.ad.title||"Apna Dukaan Offer")}" loading="${i===0?"eager":"lazy"}">`}
+        <span class="ad-label">SPECIAL OFFER</span>
+        ${(s.ad.title||s.ad.description)?`<div class="ad-copy"><b>${safe(s.ad.title||"आज का खास ऑफर")}</b><span>${safe(s.ad.description||"")}</span></div>`:""}
+      </div>`).join("")}
+    </div>
+    ${adSlides.length>1?`<div class="ad-dots">${adSlides.map((_,i)=>`<button class="ad-dot ${i===0?"active":""}" aria-label="विज्ञापन ${i+1}" data-addot="${i}"></button>`).join("")}</div>`:""}
+  </div>`;
+  const track=$("adTrack");
+  function go(n){
+    adIndex=(n+adSlides.length)%adSlides.length;
+    track.scrollTo({left:track.clientWidth*adIndex,behavior:"smooth"});
+    host.querySelectorAll(".ad-dot").forEach((d,i)=>d.classList.toggle("active",i===adIndex));
+  }
+  host.querySelectorAll("[data-addot]").forEach(b=>b.onclick=()=>go(Number(b.dataset.addot)));
+  host.querySelectorAll("[data-adslide]").forEach(el=>{
+    const open=()=>{const link=adSlides[Number(el.dataset.adslide)]?.ad?.link;if(link){try{const u=new URL(link,location.href);if(["http:","https:"].includes(u.protocol))window.open(u.href,"_blank","noopener");}catch(_){}}};
+    el.addEventListener("click",open);
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  });
+  let startX=0;
+  const wrap=$("adWrap");
+  wrap.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;},{passive:true});
+  wrap.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>35)go(adIndex+(dx<0?1:-1));},{passive:true});
+  if(adTimer)clearInterval(adTimer);
+  if(adSlides.length>1)adTimer=setInterval(()=>go(adIndex+1),5000);
+}
+
 async function startFirebase(){
   try{
     const app = initializeApp(firebaseConfig);
@@ -676,6 +986,13 @@ onSnapshot(
       "सामान लोड नहीं हुआ: " + error.message;
   }
 );
+
+onSnapshot(collection(db,"ads"),snap=>{
+  const ads=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderAds(ads);
+},error=>{
+  console.error("Ads Error:",error);
+});
 
   } catch(error) {
     console.error(error);
