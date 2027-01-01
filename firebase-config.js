@@ -8,4 +8,4 @@ const firebaseConfig = {
   appId: "1:673122643207:web:38053c7c1dc196afa669a2",
   measurementId: "G-Q0MXR56H2W"
 };
-export const ADMIN_UID = "YOUR_ADMIN_UID";
+export const ADMIN_UID =9iU2mZPuC8Y27ZDGfj6Qq9FWyFt1
