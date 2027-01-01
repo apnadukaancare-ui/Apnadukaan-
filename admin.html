@@ -40,7 +40,7 @@ textarea{min-height:65px}
 <div class="field">Email<input id="email" type="email"></div>
 <div class="field">Password<input id="password" type="password"></div>
 <button class="btn" id="login">Login</button>
-<p id="msg" class="muted">Firebase script शुरू होने की प्रतीक्षा...</p>
+<p id="msg" class="muted">नई Admin HTML (v3) खुल गई है — JavaScript शुरू हो रही है...</p>
 </section>
 
 <div id="dash" class="hide">
@@ -143,6 +143,16 @@ Active
 </div>
 </main>
 
+<script>
+window.addEventListener("error",e=>{
+  const m=document.getElementById("msg");
+  if(m) m.textContent="Browser JavaScript Error: "+(e.message||"अज्ञात त्रुटि");
+});
+window.addEventListener("unhandledrejection",e=>{
+  const m=document.getElementById("msg");
+  if(m) m.textContent="Module/Network Error: "+(e.reason?.message||String(e.reason||"अज्ञात त्रुटि"));
+});
+</script>
 <script type="module">
 const $=id=>document.getElementById(id);
 
@@ -441,24 +451,4 @@ await refresh();
 document.querySelectorAll("[data-addel]").forEach(b=>{
 b.onclick=async()=>{
 if(!confirm("क्या आप यह विज्ञापन Delete करना चाहते हैं?"))return;
-try{
-await deleteDoc(doc(db,"ads",b.dataset.addel));
-resetAd();
-await refresh();
-alert("विज्ञापन Delete हो गया");
-}catch(e){alert(e.message);}
-};
-});
-
-/* ORDERS - MANUAL DELETE ONLY */
-
-const o=await getDocs(
-query(collection(db,"orders"),orderBy("createdAt","desc"),limit(100))
-);
-
-$("orders").innerHTML=o.docs.map(d=>{
-const x=d.data();
-
-return `
-<div class="item">
-<b>${safe(x.customer?.name||"Custo
+tr
