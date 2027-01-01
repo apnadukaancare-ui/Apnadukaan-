@@ -106,6 +106,8 @@ textarea{min-height:65px}
 
 <section class="card">
 <h2>📦 सभी Products</h2>
+<div class="field"><input id="productSearch" type="search" placeholder="🔎 सामान का नाम लिखकर खोजें..."></div>
+<div id="productCount" class="muted"></div>
 <div id="plist">Loading...</div>
 </section>
 
@@ -136,6 +138,11 @@ Active
 <section class="card">
 <h2>🛍️ Orders Management</h2>
 <div class="muted">ऑर्डर अपने आप Delete नहीं होंगे। Admin उन्हें मैन्युअल रूप से हटा सकता है।</div>
+<div id="orderStats" class="card" style="background:#eef7f0;margin:12px 0">
+<div><b>कुल ऑर्डर:</b> <span id="orderCount">0</span></div>
+<div><b>कुल बिक्री:</b> <span id="salesTotal">₹0.00</span></div>
+<div><b>आज के ऑर्डर:</b> <span id="todayCount">0</span></div>
+</div>
 <div id="orders">Loading...</div>
 </section>
 
@@ -244,16 +251,17 @@ $("pmsg").textContent="";
 $("reset").onclick=reset;
 
 $("save").onclick=async()=>{
-if(!admin())return;
+  if(!admin())return;
 try{
 const id=$("pid").value;
 const old=cache.find(x=>x.id===id);
 const f=$("photo").files[0];
-const price=Number($("price").value);
+const priceText=$("price").value.trim();
+const price=priceText===""?null:Number(priceText);
 const mrp=Number($("mrp").value);
 
 if(!$("name").value.trim()){alert("हिंदी नाम लिखें");return;}
-if(!Number.isFinite(price)||price<=0){alert("सही कीमत डालें");return;}
+if(price!==null&&(!Number.isFinite(price)||price<0)){alert("सही कीमत डालें या खाली छोड़ें");return;}
 if(mrp<0){alert("सही MRP डालें");return;}
 
 let imageUrl=await upload(f,"products/"+Date.now()+"_"+(f?.name||"image"));
@@ -399,22 +407,26 @@ if(!admin())return;
 const s=await getDocs(collection(db,"products"));
 cache=s.docs.map(x=>({id:x.id,...x.data()}));
 
-$("plist").innerHTML=cache.map(p=>`
+function renderProducts(){
+const term=String($("productSearch")?.value||"").trim().toLowerCase();
+const shown=cache.filter(p=>[p.name,p.english,p.category,p.aliases].join(" ").toLowerCase().includes(term));
+$("productCount").textContent=`${shown.length} / ${cache.length} सामान`;
+$("plist").innerHTML=shown.map(p=>`
 <div class="item">
 ${p.imageUrl?`<img src="${safe(p.imageUrl)}" alt="">`:"🛒"}
 <b>${safe(p.name||"बिना नाम")}</b>
-<div class="price">₹${Number(p.price||0).toFixed(2)} / ${safe(p.unit||"kg")}</div>
-<div class="muted">
-MRP ₹${p.mrp||0} · Stock ${p.stock??0}
-· ${p.active===false?"Hidden":"Active"}
-</div>
+<div class="price">${p.price==null||p.price===""?"कीमत तय नहीं":`₹${Number(p.price).toFixed(2)} / ${safe(p.unit||"kg")}`}</div>
+<div class="muted">MRP ₹${p.mrp||0} · Stock ${p.stock??0} · ${p.active===false?"Hidden":"Active"}</div>
 <div class="actions">
 <button class="btn" data-edit="${safe(p.id)}">✏️ Edit</button>
 <button class="btn light" data-hide="${safe(p.id)}">${p.active===false?"Show":"Hide"}</button>
 <button class="btn danger" data-del="${safe(p.id)}">🗑️ Delete</button>
 </div>
-</div>
-`).join("")||"कोई Product नहीं है";
+</div>`).join("")||"कोई Product नहीं मिला";
+}
+renderProducts();
+
+$("productSearch").oninput=renderProducts;
 
 document.querySelectorAll("[data-edit]").forEach(b=>{
 b.onclick=()=>{
@@ -520,28 +532,31 @@ alert("विज्ञापन Delete हो गया");
 /* ORDERS - MANUAL DELETE ONLY */
 
 const o=await getDocs(
-query(collection(db,"orders"),orderBy("createdAt","desc"),limit(100))
+query(collection(db,"orders"),orderBy("createdAt","desc"))
 );
 
-$("orders").innerHTML=o.docs.map(d=>{
-const x=d.data();
+const allOrders=o.docs.map(d=>({id:d.id,...d.data()}));
+const totalSales=allOrders.reduce((sum,x)=>sum+Number(x.total||0),0);
+const today=new Date(); today.setHours(0,0,0,0);
+const todayOrders=allOrders.filter(x=>{
+const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);
+return dt&&dt>=today;
+}).length;
+$("orderCount").textContent=allOrders.length;
+$("salesTotal").textContent="₹"+totalSales.toFixed(2);
+$("todayCount").textContent=todayOrders;
 
+$("orders").innerHTML=allOrders.map(x=>{
+const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);
+const dateText=dt&&!isNaN(dt)?dt.toLocaleString("hi-IN"):"";
 return `
 <div class="item">
 <b>${safe(x.customer?.name||"Customer")}</b>
-
+<div class="price">ऑर्डर कुल: ₹${Number(x.total||0).toFixed(2)}</div>
 <div>${(x.items||[]).map(safe).join(", ")}</div>
-
-<div class="muted">
-मोबाइल: ${safe(x.customer?.phone||"")}
-<br>
-Status: ${safe(x.status||"Pending")}
-</div>
-<div class="actions">
-<button class="btn danger" data-orderdel="${safe(d.id)}">🗑️ Order Delete</button>
-</div>
-</div>
-`;
+<div class="muted">मोबाइल: ${safe(x.customer?.phone||"")}<br>पता: ${safe(x.customer?.address||"")}<br>Status: ${safe(x.status||"Pending")} ${dateText?"<br>"+safe(dateText):""}</div>
+<div class="actions"><button class="btn danger" data-orderdel="${safe(x.id)}">🗑️ Order Delete</button></div>
+</div>`;
 }).join("")||"अभी कोई Order नहीं है";
 
 document.querySelectorAll("[data-orderdel]").forEach(b=>{
