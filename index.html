@@ -556,10 +556,49 @@ window.open(url,"_blank");
 };
 
 async function startFirebase(){
-const app=initializeApp(firebaseConfig);
-db=getFirestore(app);
-const auth=getAuth(app);
-const cred=await signInAnonymously(auth);
-uid=cred.user.uid;
+  try{
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
 
-onSnapshot(collection(db,"produ
+    const auth = getAuth(app);
+    const cred = await signInAnonymously(auth);
+    uid = cred.user.uid;
+
+    $("sync").textContent = "Firebase से सामान लोड हो रहा है...";
+
+    onSnapshot(
+      collection(db,"products"),
+
+      snapshot => {
+        const firebaseProducts = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+        products = mergeProducts(firebaseProducts);
+
+        render();
+        countCart();
+
+        $("sync").textContent =
+          products.length + " सामान उपलब्ध हैं ✓";
+      },
+
+      error => {
+        console.error("Products Error:", error);
+        $("sync").textContent =
+          "सामान लोड नहीं हुआ: " + error.message;
+      }
+    );
+
+  }catch(error){
+    console.error(error);
+    $("sync").textContent =
+      "Firebase Error: " + error.message;
+  }
+}
+
+startFirebase();
+</script>
+</body>
+</html>
