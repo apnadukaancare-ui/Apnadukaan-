@@ -144,29 +144,26 @@ Active
 </main>
 
 <script type="module">
-
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import{
-getAuth,signInWithEmailAndPassword,
-onAuthStateChanged,signOut
-}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import{
-getFirestore,collection,getDocs,addDoc,
-doc,updateDoc,deleteDoc,query,orderBy,limit
-}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import{
-getStorage,ref,uploadBytes,getDownloadURL
-}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-import{firebaseConfig,ADMIN_UID}from"./firebase-config.js";
-
 const $=id=>document.getElementById(id);
 
 try{
-$("msg").textContent="Firebase script लोड हो गई है। कनेक्शन जाँच रहे हैं...";
+  $("msg").textContent="Firebase modules लोड हो रहे हैं...";
+
+  const [
+    {initializeApp},
+    {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut},
+    {getFirestore,collection,getDocs,addDoc,doc,updateDoc,deleteDoc,query,orderBy,limit},
+    {getStorage,ref,uploadBytes,getDownloadURL},
+    {firebaseConfig,ADMIN_UID}
+  ]=await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"),
+    import("./firebase-config.js")
+  ]);
+
+  $("msg").textContent="Firebase script लोड हो गई है। कनेक्शन जाँच रहे हैं...";
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -464,11 +461,4 @@ const x=d.data();
 
 return `
 <div class="item">
-<b>${safe(x.customer?.name||"Customer")}</b>
-
-<div>${(x.items||[]).map(safe).join(", ")}</div>
-
-<div class="muted">
-मोबाइल: ${safe(x.customer?.phone||"")}
-<br>
-Sta
+<b>${safe(x.customer?.name||"Custo
