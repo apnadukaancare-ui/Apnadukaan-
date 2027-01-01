@@ -1,9 +1,9 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08744b">
 <title>Apna Dukaan</title>
 <style>
@@ -12,7 +12,7 @@ body{margin:0;background:#f4f8f4;color:#18251e;font:15px system-ui,"Noto Sans De
 header{background:#08744b;color:white;padding:20px;border-radius:0 0 22px 22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-size:24px;font-weight:800}
-.btn{border:0;border-radius:12px;padding:11px 15px;background:#08744b;color:white;font:inherit;font-weight:700}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:#08744b;color:white;font:inherit;font-weight:700}
 .light{background:#e7f4eb;color:#07583b}
 main{max-width:950px;margin:auto;padding:14px}
 .hero{background:#e7f4eb;padding:17px;border-radius:17px;margin:14px 0}
@@ -29,17 +29,21 @@ main{max-width:950px;margin:auto;padding:14px}
 .photo{width:100%;height:110px;object-fit:cover;border-radius:10px}
 .emoji{height:110px;display:grid;place-items:center;background:#edf5ef;border-radius:10px;font-size:40px}
 .muted{color:#69766e;font-size:13px}
+.price{font-weight:750;color:#07583b}
+.qty{width:85px;padding:9px;border:1px solid #d5e2d8;border-radius:8px;font:inherit}
+.unit{padding:9px;border:1px solid #d5e2d8;border-radius:8px;background:white}
 .bottom{position:sticky;bottom:7px;background:#064b34;color:white;padding:12px;border-radius:14px;margin-top:15px;display:flex;justify-content:space-between;align-items:center}
-.modal{display:none;position:fixed;inset:0;background:#0008;align-items:end;z-index:3}
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:end;z-index:5}
 .modal.open{display:flex}
 .sheet{background:white;border-radius:20px 20px 0 0;padding:18px;width:100%;max-height:90vh;overflow:auto}
 .field{display:grid;gap:5px;margin:10px 0}
 .field input,.field textarea{width:100%;padding:12px;border:1px solid #d5e2d8;border-radius:10px;font:inherit}
 .field textarea{min-height:70px}
-.qty{width:75px;padding:9px;border:1px solid #d5e2d8;border-radius:8px;font:inherit}
-.unit{padding:9px;border:1px solid #d5e2d8;border-radius:8px;background:white}
-.price{font-weight:750;color:#07583b}
-.cartline{padding:12px 0;border-bottom:1px solid #ddd}
+.cartline{padding:13px 0;border-bottom:1px solid #ddd}
+.cart-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.danger{background:#b42318;color:white}
+.total{font-size:19px;font-weight:800;margin:18px 0}
+.status{font-size:13px;color:#07583b;margin:8px 0}
 @media(min-width:650px){
 .grid{grid-template-columns:repeat(3,1fr)}
 .modal{align-items:center}
@@ -47,8 +51,8 @@ main{max-width:950px;margin:auto;padding:14px}
 }
 </style>
 </head>
-
 <body>
+
 <header>
 <div class="top">
 <div>
@@ -70,14 +74,16 @@ main{max-width:950px;margin:auto;padding:14px}
 </section>
 
 <div id="ad"></div>
+<div class="status" id="sync">सामान लोड हो रहा है...</div>
 
 <div class="search">
-<input id="q" placeholder="दूध, milk, doodh, आटा, atta खोजें">
+<input id="q" placeholder="दूध, milk, doodh, आटा खोजें">
 <button class="btn" id="clear">✕</button>
 </div>
 
 <h3>कैटेगरी चुनें <small id="count"></small></h3>
 <div class="chips" id="cats"></div>
+
 <h3 id="heading">सभी किराना सामान</h3>
 <div class="grid" id="items"></div>
 
@@ -104,7 +110,8 @@ main{max-width:950px;margin:auto;padding:14px}
 <div class="sheet">
 <h2>आपका कार्ट</h2>
 <div id="lines"></div>
-<div class="field">नोट<textarea id="note"></textarea></div>
+<div class="total" id="grandTotal">कुल कीमत: ₹0.00</div>
+<div class="field">नोट<textarea id="note" placeholder="कोई विशेष जानकारी"></textarea></div>
 <button class="btn" id="order">WhatsApp पर ऑर्डर भेजें</button>
 <button class="btn light" data-close="cart">बंद करें</button>
 </div>
@@ -112,93 +119,49 @@ main{max-width:950px;margin:auto;padding:14px}
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,getDocs,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,serverTimestamp,onSnapshot,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{firebaseConfig}from"./firebase-config.js";
 
-const $=x=>document.getElementById(x);
+const $=id=>document.getElementById(id);
 
-const cats=["सभी","अनाज और आटा","दाल और राजमा","तेल और घी","मसाले","रोजमर्रा की चीजें","सब्जियां","फल","नाश्ता और स्नैक्स","साबुन और पर्सनल केयर","घर की सफाई","अन्य घरेलू सामान"];
+const categories=["सभी","अनाज और आटा","दाल और राजमा","तेल और घी","मसाले","रोजमर्रा की चीजें","सब्जियां","फल","नाश्ता और स्नैक्स","साबुन और पर्सनल केयर","घर की सफाई","अन्य घरेलू सामान"];
+
+let db,uid,products=[],cart={},active="सभी",ready=false;
 
 const raw=[
-["चावल","Rice","अनाज और आटा","🍚","chawal"],
-["गेहूं","Wheat","अनाज और आटा","🌾","gehun"],
-["आटा","Wheat Flour","अनाज और आटा","🌾","atta aata"],
-["मैदा","Refined Flour","अनाज और आटा",""],
-["सूजी","Semolina","अनाज और आटा",""],
-["बेसन","Gram Flour","अनाज और आटा",""],
-["दलिया","Broken Wheat","अनाज और आटा",""],
-["पोहा","Flattened Rice","अनाज और आटा",""],
-["अरहर दाल","Toor Dal","दाल और राजमा",""],
-["मसूर दाल","Masoor Dal","दाल और राजमा",""],
-["मूंग दाल","Moong Dal","दाल और राजमा",""],
-["चना दाल","Chana Dal","दाल और राजमा",""],
-["राजमा","Kidney Beans","दाल और राजमा",""],
-["सरसों तेल","Mustard Oil","तेल और घी",""],
-["रिफाइंड तेल","Refined Oil","तेल और घी",""],
-["देसी घी","Ghee","तेल और घी",""],
-["हल्दी","Turmeric","मसाले",""],
-["लाल मिर्च","Red Chilli","मसाले",""],
-["धनिया पाउडर","Coriander Powder","मसाले",""],
-["जीरा","Cumin","मसाले",""],
-["नमक","Salt","रोजमर्रा की चीजें",""],
-["चीनी","Sugar","रोजमर्रा की चीजें",""],
-["दूध","Milk","रोजमर्रा की चीजें","🥛","doodh dudh"],
-["दही","Curd","रोजमर्रा की चीजें","","yogurt"],
-["पनीर","Paneer","रोजमर्रा की चीजें",""],
-["ब्रेड","Bread","रोजमर्रा की चीजें",""],
-["चायपत्ती","Tea","रोजमर्रा की चीजें",""],
-["आलू","Potato","सब्जियां","","aloo"],
-["प्याज","Onion","सब्जियां","","pyaj pyaaz"],
-["टमाटर","Tomato","सब्जियां","","tamatar"],
-["लहसुन","Garlic","सब्जियां",""],
-["अदरक","Ginger","सब्जियां",""],
-["भिंडी","Okra","सब्जियां",""],
-["केला","Banana","फल",""],
-["सेब","Apple","फल",""],
-["आम","Mango","फल",""],
-["चिप्स","Chips","नाश्ता और स्नैक्स",""],
-["नमकीन","Namkeen","नाश्ता और स्नैक्स",""],
-["चॉकलेट","Chocolate","नाश्ता और स्नैक्स",""],
-["बिस्कुट","Biscuits","नाश्ता और स्नैक्स",""],
-["साबुन","Bath Soap","साबुन और पर्सनल केयर",""],
-["शैम्पू","Shampoo","साबुन और पर्सनल केयर",""],
-["टूथपेस्ट","Toothpaste","साबुन और पर्सनल केयर",""],
-["हैंडवॉश","Handwash","साबुन और पर्सनल केयर",""],
-["वाशिंग पाउडर","Washing Powder","घर की सफाई",""],
-["डिशवॉश बार","Dishwash Bar","घर की सफाई",""],
-["फिनाइल","Phenyl","घर की सफाई",""],
-["झाड़ू","Broom","घर की सफाई",""],
-["माचिस","Matchbox","अन्य घरेलू सामान",""],
-["मोमबत्ती","Candle","अन्य घरेलू सामान",""],
-["अगरबत्ती","Incense Sticks","अन्य घरेलू सामान",""],
-["बैटरी","Battery","अन्य घरेलू सामान",""]
+["चावल","Rice","अनाज और आटा","🍚"],
+["गेहूं","Wheat","अनाज और आटा","🌾"],
+["आटा","Wheat Flour","अनाज और आटा","🌾"],
+["दूध","Milk","रोजमर्रा की चीजें","🥛"],
+["आलू","Potato","सब्जियां","🥔"],
+["प्याज","Onion","सब्जियां","🧅"]
 ];
 
-let products=raw.map((a,i)=>({
-id:"s"+i,
-name:a[0],
-english:a[1],
-category:a[2],
-emoji:a[3]||"🛒",
-aliases:a[4]||"",
-active:true
+const fallback=raw.map((p,i)=>({
+id:"demo"+i,name:p[0],english:p[1],
+category:p[2],emoji:p[3],active:true
 }));
 
-let active="सभी",cart={},db,uid;
-
-const norm=s=>String(s||"").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-
 function safe(s){
-return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function weighted(p){
-return ["अनाज और आटा","दाल और राजमा","सब्जियां","फल"].includes(p.category);
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 function price(n){
-return "₹"+Number(n).toFixed(2);
+return "₹"+Number(n||0).toFixed(2);
+}
+
+function norm(s){
+return String(s||"").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+
+function isKg(p){
+let u=String(p.priceUnit||"").toLowerCase();
+if(u.includes("kg")||u.includes("किलो")||u.includes("kilo"))return true;
+if(u.includes("piece")||u.includes("पीस"))return false;
+return ["अनाज और आटा","दाल और राजमा"].includes(p.category);
 }
 
 function render(){
@@ -214,74 +177,60 @@ $("count").textContent=list.length+" सामान";
 $("heading").textContent=active==="सभी"?"सभी किराना सामान":active;
 
 $("items").innerHTML=list.map(p=>{
-let kg=weighted(p);
+let kg=isKg(p);
 let hasPrice=p.price!==undefined&&p.price!==null&&p.price!=="";
 
 return `
 <div class="item">
 ${p.imageUrl?
-`<img class="photo" src="${safe(p.imageUrl)}">`:
-`<div class="emoji">${safe(p.emoji)}</div>`}
-
+`<img class="photo" src="${safe(p.imageUrl)}" alt="${safe(p.name)}">`:
+`<div class="emoji">${safe(p.emoji||"🛒")}</div>`}
 <b>${safe(p.name)}</b>
 <div class="muted">${safe(p.english)} · ${safe(p.category)}</div>
-
-<p class="price">
-${hasPrice?price(p.price)+(kg?"/किलो":"/पीस"):"कीमत दुकान पर"}
-</p>
-
+<p class="price">${hasPrice?price(p.price)+(kg?"/किलो":"/पीस"):"कीमत दुकान पर"}</p>
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-<input class="qty" type="number" min="1" step="1"
-value="${kg?200:1}" data-qty="${safe(p.id)}">
-
-${kg?`
-<select class="unit" data-unit="${safe(p.id)}">
-<option value="g">ग्राम</option>
-<option value="kg">किलो</option>
-</select>`:"<span>पीस</span>"}
-
+<input class="qty" type="number" min="1" step="1" value="${kg?200:1}" data-qty="${safe(p.id)}">
+${kg?`<select class="unit" data-unit="${safe(p.id)}"><option value="g">ग्राम</option><option value="kg">किलो</option></select>`:"<span>पीस</span>"}
 <button class="btn light" data-add="${safe(p.id)}">+ जोड़ें</button>
 </div>
 </div>`;
 }).join("")||"कोई सामान नहीं मिला";
+}
 
-document.querySelectorAll("[data-add]").forEach(b=>{
-b.onclick=()=>{
-let p=products.find(x=>x.id===b.dataset.add);
-let input=document.querySelector(`[data-qty="${p.id}"]`);
-let value=Number(input.value);
-let kg=weighted(p);
-let unit=kg?document.querySelector(`[data-unit="${p.id}"]`).value:"piece";
+function countCart(){
+let n=Object.keys(cart).length;
+$("total").textContent=n+" सामान";
+}
+
+function addProduct(id){
+let p=products.find(x=>x.id===id);
+if(!p)return;
+
+let value=Number(document.querySelector(`[data-qty="${CSS.escape(id)}"]`).value);
+let kg=isKg(p);
+let unit=kg?document.querySelector(`[data-unit="${CSS.escape(id)}"]`).value:"piece";
 
 if(!Number.isFinite(value)||value<=0){
-alert("सही मात्रा डालें");
-return;
+alert("सही मात्रा डालें");return;
 }
 
 let qty=kg&&unit==="g"?value/1000:value;
 
-if(p.stock!=null&&Number(p.stock)>0&&
-qty+(cart[p.id]?.qty||0)>Number(p.stock)){
-alert("इतना स्टॉक उपलब्ध नहीं है");
-return;
+if(p.stock!=null&&Number(p.stock)>0&&qty+(cart[id]?.qty||0)>Number(p.stock)){
+alert("इतना स्टॉक उपलब्ध नहीं है");return;
 }
 
-cart[p.id]={
-qty:(cart[p.id]?.qty||0)+qty,
-unit:kg?"kg":"piece"
-};
+cart[id]={qty:(cart[id]?.qty||0)+qty};
+countCart();
+alert("सामान कार्ट में जुड़ गया");
+}
 
-cartCount();
-};
+$("items").addEventListener("click",e=>{
+let b=e.target.closest("[data-add]");
+if(b)addProduct(b.dataset.add);
 });
-}
 
-function cartCount(){
-let count=Object.values(cart).reduce((a,b)=>a+(b.qty*1000),0);
-$("total").textContent=Object.keys(cart).length+" सामान";
-}
-
-$("cats").innerHTML=cats.map(c=>
+$("cats").innerHTML=categories.map(c=>
 `<button class="chip ${c==="सभी"?"active":""}" data-cat="${safe(c)}">${safe(c)}</button>`
 ).join("");
 
@@ -298,22 +247,14 @@ $("clear").onclick=()=>{$("q").value="";render()};
 
 function profileLoad(){
 let p=JSON.parse(localStorage.getItem("apnaProfile")||"{}");
-$("name").value=p.name||"";
-$("phone").value=p.phone||"";
-$("wa").value=p.wa||"";
-$("email").value=p.email||"";
-$("address").value=p.address||"";
-$("addr").textContent=p.address||"पता जोड़ें – मेरी जानकारी में अपना पता सेव करें";
+["name","phone","wa","email","address"].forEach(k=>$(k).value=p[k]||"");
+$("addr").textContent=p.address||"पता जोड़ें";
 }
 
 $("profileBtn").onclick=()=>{
-$("profile").classList.add("open");
 profileLoad();
+$("profile").classList.add("open");
 };
-
-document.querySelectorAll("[data-close]").forEach(b=>{
-b.onclick=()=>$(b.dataset.close).classList.remove("open");
-});
 
 $("save").onclick=()=>{
 localStorage.setItem("apnaProfile",JSON.stringify({
@@ -327,51 +268,101 @@ profileLoad();
 $("profile").classList.remove("open");
 };
 
-$("cartBtn").onclick=()=>{
-let selected=products.filter(x=>cart[x.id]);
-let total=0;
+document.querySelectorAll("[data-close]").forEach(b=>{
+b.onclick=()=>$(b.dataset.close).classList.remove("open");
+});
 
-$("lines").innerHTML=selected.map(x=>{
-let qty=cart[x.id].qty;
-let kg=weighted(x);
-let amount=Number(x.price||0)*qty;
-total+=amount;
+function cartTotal(){
+return Object.entries(cart).reduce((sum,[id,c])=>{
+let p=products.find(x=>x.id===id);
+if(!p)return sum;
+return sum+Number(p.price||0)*c.qty;
+},0);
+}
+
+function showCart(){
+let ids=Object.keys(cart);
+$("lines").innerHTML=ids.map(id=>{
+let p=products.find(x=>x.id===id);
+if(!p)return "";
+let kg=isKg(p),qty=cart[id].qty;
+let display=kg?qty*1000:qty;
+let amount=Number(p.price||0)*qty;
 
 return `
 <div class="cartline">
-<b>${safe(x.name)}</b><br>
-मात्रा: ${kg?(qty*1000)+" ग्राम":qty+" पीस"}<br>
-कीमत: ${x.price!=null?price(amount):"दुकान पर"}
+<b>${safe(p.name)}</b>
+<div class="muted">${kg?"कीमत प्रति किलो":"कीमत प्रति पीस"}</div>
+<div class="price">${price(amount)}</div>
+<div class="cart-actions">
+<input class="qty" type="number" min="1" step="1" value="${display}" data-edit="${safe(id)}">
+${kg?`<select class="unit" data-editunit="${safe(id)}"><option value="g">ग्राम</option><option value="kg">किलो</option></select>`:"<span>पीस</span>"}
+<button class="btn" data-update="${safe(id)}">Update</button>
+<button class="btn danger" data-remove="${safe(id)}">हटाएँ</button>
+</div>
 </div>`;
 }).join("")||"कार्ट खाली है";
 
-$("lines").innerHTML+=`<h3>कुल कीमत: ${price(total)}</h3>`;
+$("grandTotal").textContent="कुल कीमत: "+price(cartTotal());
+
+document.querySelectorAll("[data-editunit]").forEach(s=>{
+s.value="g";
+});
+
 $("cart").classList.add("open");
+}
+
+$("cartBtn").onclick=showCart;
+
+$("lines").onclick=e=>{
+let remove=e.target.closest("[data-remove]");
+if(remove){
+delete cart[remove.dataset.remove];
+countCart();
+showCart();
+return;
+}
+
+let update=e.target.closest("[data-update]");
+if(update){
+let id=update.dataset.update;
+let p=products.find(x=>x.id===id);
+if(!p)return;
+
+let v=Number(document.querySelector(`[data-edit="${CSS.escape(id)}"]`).value);
+if(!Number.isFinite(v)||v<=0){
+alert("सही मात्रा डालें");return;
+}
+
+let qty=isKg(p)?
+v/(document.querySelector(`[data-editunit="${CSS.escape(id)}"]`).value==="g"?1000:1):v;
+
+if(p.stock!=null&&Number(p.stock)>0&&qty>Number(p.stock)){
+alert("इतना स्टॉक उपलब्ध नहीं है");return;
+}
+
+cart[id]={qty};
+countCart();
+showCart();
+}
 };
 
 $("order").onclick=async()=>{
 let p=JSON.parse(localStorage.getItem("apnaProfile")||"{}");
-let selected=products.filter(x=>cart[x.id]);
+let selected=Object.keys(cart).map(id=>products.find(x=>x.id===id)).filter(Boolean);
 
 if(!p.name||!p.phone||!p.address){
-alert("पहले प्रोफाइल में नाम, मोबाइल और पता सेव करें");
+alert("पहले अपनी जानकारी में नाम, मोबाइल और पता सेव करें");
 return;
 }
-
 if(!selected.length){
-alert("पहले सामान जोड़ें");
-return;
+alert("पहले सामान जोड़ें");return;
 }
 
-let total=0;
-
+let total=cartTotal();
 let lines=selected.map(x=>{
 let qty=cart[x.id].qty;
-let kg=weighted(x);
-let amount=Number(x.price||0)*qty;
-total+=amount;
-
-return `${x.name} - ${kg?qty*1000+" ग्राम":qty+" पीस"} - ${x.price!=null?price(amount):"कीमत दुकान पर"}`;
+return `${x.name} - ${isKg(x)?qty*1000+" ग्राम":qty+" पीस"} - ${price(Number(x.price||0)*qty)}`;
 });
 
 let message=`Apna Dukaan Order
@@ -387,50 +378,62 @@ ${lines.join("\n")}
 try{
 if(db&&uid){
 await addDoc(collection(db,"orders"),{
-uid,
-customer:p,
-items:lines,
-total,
+uid,customer:p,items:lines,total,
 note:$("note").value,
 status:"new",
 createdAt:serverTimestamp()
 });
 }
 }catch(e){
-console.log(e);
+alert("ऑर्डर सेव नहीं हुआ: "+e.message);
+return;
 }
 
-window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+let number=String(p.wa||"").replace(/\D/g,"");
+let url=number?
+"https://wa.me/"+number+"?text="+encodeURIComponent(message):
+"https://wa.me/?text="+encodeURIComponent(message);
+
+window.open(url,"_blank");
 };
 
-try{
-let app=initializeApp(firebaseConfig);
+async function startFirebase(){
+const app=initializeApp(firebaseConfig);
 db=getFirestore(app);
-let au=getAuth(app);
-let cred=await signInAnonymously(au);
+const auth=getAuth(app);
+const cred=await signInAnonymously(auth);
 uid=cred.user.uid;
 
-let snap=await getDocs(collection(db,"products"));
-let r=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false);
-
-if(r.length)products=r;
-
-let ads=await getDocs(collection(db,"ads"));
-let a=ads.docs.map(d=>d.data()).find(x=>x.active);
-
-if(a){
-$("ad").innerHTML=a.imageUrl?
-`<img style="width:100%;border-radius:15px" src="${safe(a.imageUrl)}">`:
-`<div class="hero"><b>${safe(a.title)}</b><p>${safe(a.description||"")}</p></div>`;
-}
-
-}catch(e){
-console.log("Firebase setup pending; demo mode",e);
-}
-
+onSnapshot(collection(db,"products"),snap=>{
+let data=snap.docs.map(d=>({id:d.id,...d.data()}));
+products=data.length?data.filter(p=>p.active!==false):fallback;
+$("sync").textContent="✓ सामान और कीमत अपडेट हैं";
 render();
+countCart();
+},e=>{
+$("sync").textContent="सामान लोड नहीं हुआ: "+e.message;
+});
+
+onSnapshot(collection(db,"ads"),snap=>{
+let ad=snap.docs.map(d=>d.data()).find(x=>x.active);
+$("ad").innerHTML=ad?
+(ad.imageUrl?
+`<a href="${safe(ad.link||"#")}"><img style="width:100%;border-radius:15px" src="${safe(ad.imageUrl)}"></a>`:
+`<div class="hero"><b>${safe(ad.title)}</b><p>${safe(ad.description||"")}</p></div>`):"";
+});
+}
+
 profileLoad();
+render();
+countCart();
+
+try{
+await startFirebase();
+}catch(e){
+$("sync").textContent="Firebase कनेक्शन समस्या: "+e.message;
+products=fallback;
+render();
+}
 </script>
 </body>
 </html>
-
