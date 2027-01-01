@@ -310,7 +310,7 @@ main{max-width:1000px;padding:15px}
   box-shadow:0 0 0 3px rgba(47,101,200,.10);
 }
 .chips{gap:9px;padding:12px 0 14px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
+  .chips::-webkit-scrollbar{display:none}
 .chip{
   border:1px solid #DCE5F2;
   border-radius:24px;
@@ -521,7 +521,7 @@ main{max-width:1000px;padding:15px}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,serverTimestamp,onSnapshot,doc,setDoc,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,signInAnonymously,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{firebaseConfig}from"./firebase-config.js";
 
 const $=id=>document.getElementById(id);
@@ -533,7 +533,7 @@ const categories=[
 "घर की सफाई","अन्य घरेलू सामान"
 ];
 
-let db,uid,products=[],cart={},active="सभी";
+let db,auth,uid,products=[],cart={},active="सभी";
 let detailHistoryOpen=false;
 
 
@@ -639,7 +639,7 @@ ${kg?`<select id="detailUnit"><option value="g">ग्राम</option><option 
 </div>`;
 // Product detail को browser history में जोड़ें ताकि फोन का Back दबाने पर
 // सीधे product detail बंद हो और customer सूची पर लौट जाए।
-if(!$("productDetail").classList.contains("open")){
+  if(!$("productDetail").classList.contains("open")){
   history.pushState({apnaProductDetail:true},"","#product");
   detailHistoryOpen=true;
 }
@@ -873,18 +873,33 @@ function renderMyOrders(rows){
 }
 async function loadMyOrders(){
  const host=$("myOrdersList");
- if(!db||!uid){host.textContent="कनेक्शन उपलब्ध नहीं है।";return;}
  host.textContent="आपके ऑर्डर लोड हो रहे हैं...";
  try{
-  const snap=await getDocs(query(collection(db,"orders"),where("uid","==",uid)));
+  if(!db||!auth)throw new Error("Firebase कनेक्शन अभी तैयार नहीं है।");
+  let currentUser=auth.currentUser;
+  if(!currentUser){
+   const credential=await signInAnonymously(auth);
+   currentUser=credential.user;
+  }
+  uid=currentUser.uid;
+  const ordersQuery=query(collection(db,"orders"),where("uid","==",currentUser.uid));
+  const snap=await getDocs(ordersQuery);
   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
   rows.sort((a,b)=>{
    const ta=a.createdAt?.toMillis?a.createdAt.toMillis():new Date(a.createdAt||0).getTime();
    const tb=b.createdAt?.toMillis?b.createdAt.toMillis():new Date(b.createdAt||0).getTime();
    return tb-ta;
   });
+  if(!rows.length){
+   host.innerHTML='<div class="item">इस ग्राहक खाते में अभी कोई ऑर्डर नहीं मिला। पेज को एक बार रीफ्रेश करके फिर देखें।</div>';
+   console.info("No orders for current customer UID:",currentUser.uid);
+   return;
+  }
   renderMyOrders(rows);
- }catch(e){host.textContent="ऑर्डर लोड नहीं हुए: "+e.message;}
+ }catch(e){
+  console.error("My Orders Error:",e);
+  host.textContent="ऑर्डर लोड नहीं हुए: "+e.message;
+ }
 }
 $("myOrdersBtn").onclick=async()=>{$("myOrders").classList.add("open");await loadMyOrders();};
 
@@ -1002,9 +1017,15 @@ async function startFirebase(){
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
 
-    const auth = getAuth(app);
-    const cred = await signInAnonymously(auth);
-    
+    auth = getAuth(app);
+    try{
+      await setPersistence(auth,browserLocalPersistence);
+    }catch(persistenceError){
+      console.warn("Auth persistence setting:",persistenceError);
+    }
+    const cred = auth.currentUser
+      ? {user:auth.currentUser}
+      : await signInAnonymously(auth);
 uid = cred.user.uid;
 
 $("sync").textContent = "Firebase से सामान लोड हो रहा है...";
