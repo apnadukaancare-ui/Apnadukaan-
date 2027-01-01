@@ -562,32 +562,33 @@ async function startFirebase(){
 
     const auth = getAuth(app);
     const cred = await signInAnonymously(auth);
-    uid = cred.user.uid;
+    
+uid = cred.user.uid;
 
-    $("sync").textContent = "Firebase से सामान लोड हो रहा है...";
+$("sync").textContent = "Firebase से सामान लोड हो रहा है...";
 
-    onSnapshot(
-      collection(db, "products"),
-      (snapshot) => {
-        const firebaseProducts = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+onSnapshot(
+  collection(db, "products"),
+  (snapshot) => {
+    const firebaseProducts = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
 
-        products = mergeProducts(firebaseProducts);
+    products = mergeProducts(firebaseProducts);
 
-        render();
-        countCart();
+    render();
+    countCart();
 
-        $("sync").textContent =
-          products.length + " सामान उपलब्ध हैं ✓";
-      },
-      (error) => {
-        console.error("Products Error:", error);
-        $("sync").textContent =
-          "सामान लोड नहीं हुआ: " + error.message;
-      }
-    );
+    $("sync").textContent =
+      products.length + " सामान उपलब्ध हैं ✓";
+  },
+  (error) => {
+    console.error("Products Error:", error);
+    $("sync").textContent =
+      "सामान लोड नहीं हुआ: " + error.message;
+  }
+);
 
   } catch(error) {
     console.error(error);
