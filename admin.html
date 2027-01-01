@@ -153,8 +153,10 @@ window.addEventListener("unhandledrejection",e=>{
   if(m) m.textContent="Module/Network Error: "+(e.reason?.message||String(e.reason||"अज्ञात त्रुटि"));
 });
 </script>
-<script type="module">
+<script>
+(async()=>{
 const $=id=>document.getElementById(id);
+$("msg").textContent="JavaScript शुरू हो गई है — Firebase से जुड़ रहे हैं...";
 
 try{
   $("msg").textContent="Firebase modules लोड हो रहे हैं...";
@@ -449,6 +451,4 @@ await refresh();
 });
 
 document.querySelectorAll("[data-addel]").forEach(b=>{
-b.onclick=async()=>{
-if(!confirm("क्या आप यह विज्ञापन Delete करना चाहते हैं?"))return;
-tr
+b.onclick=as
