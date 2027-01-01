@@ -112,6 +112,13 @@ textarea{min-height:65px}
 </section>
 
 <section class="card">
+<h2>❤️ Product Likes Report</h2>
+<div class="muted">ग्राहकों ने किस सामान को पसंद किया, उसकी संख्या यहाँ दिखेगी। Firebase Rules में productLikes की अनुमति मिलने के बाद डेटा दिखाई देगा।</div>
+<div id="likeStatus" class="muted">Likes लोड हो रहे हैं...</div>
+<div id="likeReport">Loading...</div>
+</section>
+
+<section class="card">
 <h2>📢 Advertisement / Offers</h2>
 <input id="aid" type="hidden">
 
@@ -188,7 +195,7 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const st=getStorage(app);
 
-let user=null,cache=[],adsCache=[];
+let user=null,cache=[],adsCache=[],likesCache=[];
 
 const admin=()=>user&&user.uid===ADMIN_UID;
 
@@ -313,7 +320,7 @@ let added=0, skipped=0;
 for(let i=0;i<DEFAULT_CATALOG.length;i++){
 const [name,english,category,emoji,unit,aliases]=DEFAULT_CATALOG[i];
 const key=normName(name);
-if(!key||existing.has(key)){skipped++;continue;}
+  if(!key||existing.has(key)){skipped++;continue;}
 await addDoc(collection(db,"products"),{
 name,english,category,emoji,unit,priceUnit:unit,aliases,
 active:true,stock:0,mrp:0,description:""
@@ -407,9 +414,35 @@ if(!admin())return;
 const s=await getDocs(collection(db,"products"));
 cache=s.docs.map(x=>({id:x.id,...x.data()}));
 
+/* Product Likes: Rules permission may be enabled later */
+const likeCounts={};
+let likesReadable=true;
+try{
+  const ls=await getDocs(collection(db,"productLikes"));
+  likesCache=ls.docs.map(d=>({id:d.id,...d.data()}));
+  likesCache.forEach(x=>{
+    const key=String(x.productId||"");
+    if(key)likeCounts[key]=(likeCounts[key]||0)+1;
+  });
+  $("likeStatus").textContent="कुल Likes: "+likesCache.length;
+}catch(likeError){
+  likesReadable=false;
+  likesCache=[];
+  $("likeStatus").textContent="Likes अभी उपलब्ध नहीं हैं। Firebase Rules में productLikes की अनुमति जोड़ने के बाद यहाँ दिखेंगे।";
+}
+const sortedLikes=[...cache].map(p=>({...p,likeCount:likeCounts[p.id]||0}))
+  .sort((a,b)=>b.likeCount-a.likeCount);
+$("likeReport").innerHTML=likesReadable
+  ? (sortedLikes.filter(p=>p.likeCount>0).map(p=>`
+    <div class="item">
+      <b>${safe(p.name||"बिना नाम")}</b>
+      <div class="price">❤️ ${p.likeCount} पसंद</div>
+    </div>`).join("")||"अभी किसी Product को Like नहीं मिला।")
+  : "Firebase अनुमति मिलने पर Likes की रिपोर्ट यहाँ अपने-आप दिखाई देगी।";
+
 function renderProducts(){
 const term=String($("productSearch")?.value||"").trim().toLowerCase();
-const shown=cache.filter(p=>[p.name,p.english,p.category,p.aliases].join(" ").toLowerCase().includes(term));
+const shown=cache.filter(p=>[p.name,p.english,p.category,p.aliases,p.description].join(" ").toLowerCase().includes(term));
 $("productCount").textContent=`${shown.length} / ${cache.length} सामान`;
 $("plist").innerHTML=shown.map(p=>`
 <div class="item">
@@ -417,6 +450,8 @@ ${p.imageUrl?`<img src="${safe(p.imageUrl)}" alt="">`:"🛒"}
 <b>${safe(p.name||"बिना नाम")}</b>
 <div class="price">${p.price==null||p.price===""?"कीमत तय नहीं":`₹${Number(p.price).toFixed(2)} / ${safe(p.unit||"kg")}`}</div>
 <div class="muted">MRP ₹${p.mrp||0} · Stock ${p.stock??0} · ${p.active===false?"Hidden":"Active"}</div>
+<div class="muted">विवरण: ${safe(p.description||"विवरण नहीं जोड़ा गया")}</div>
+<div class="price">❤️ पसंद: ${likeCounts[p.id]||0}</div>
 <div class="actions">
 <button class="btn" data-edit="${safe(p.id)}">✏️ Edit</button>
 <button class="btn light" data-hide="${safe(p.id)}">${p.active===false?"Show":"Hide"}</button>
@@ -582,4 +617,3 @@ console.error("Apna Dukaan Admin error:",e);
 })();
 </script>
 </body>
-</html>
