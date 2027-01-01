@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08744b">
 <title>Apna Dukaan</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f8f4;color:#18251e;font:15px system-ui,"Noto Sans Devanagari",sans-serif}
@@ -27,7 +28,7 @@ main{max-width:950px;margin:auto;padding:14px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .item{background:white;border:1px solid #dce7df;border-radius:15px;padding:11px;min-width:0}
 .photo{width:100%;height:110px;object-fit:cover;border-radius:10px}
-.emoji{height:110px;display:grid;place-items:center;background:#edf5ef;border-radius:10px;font-size:40px}
+.emoji{height:110px;display:grid;place-items:center;background:linear-gradient(135deg,#e7f5ed,#f4f8ff);border-radius:10px;font-size:53px}
 .muted{color:#69766e;font-size:13px}
 .price{font-weight:750;color:#07583b}
 .qty{width:85px;padding:9px;border:1px solid #d5e2d8;border-radius:8px;font:inherit}
@@ -51,8 +52,8 @@ main{max-width:950px;margin:auto;padding:14px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="top">
 <div>
@@ -111,6 +112,7 @@ main{max-width:950px;margin:auto;padding:14px}
 <h2>आपका कार्ट</h2>
 <div id="lines"></div>
 <div class="total" id="grandTotal">कुल कीमत: ₹0.00</div>
+<div class="muted">जिन सामानों की कीमत निर्धारित नहीं है, उनकी कीमत दुकान से पुष्टि की जाएगी।</div>
 <div class="field">नोट<textarea id="note" placeholder="कोई विशेष जानकारी"></textarea></div>
 <button class="btn" id="order">WhatsApp पर ऑर्डर भेजें</button>
 <button class="btn light" data-close="cart">बंद करें</button>
@@ -119,29 +121,153 @@ main{max-width:950px;margin:auto;padding:14px}
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,addDoc,serverTimestamp,onSnapshot,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,serverTimestamp,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{firebaseConfig}from"./firebase-config.js";
 
 const $=id=>document.getElementById(id);
 
-const categories=["सभी","अनाज और आटा","दाल और राजमा","तेल और घी","मसाले","रोजमर्रा की चीजें","सब्जियां","फल","नाश्ता और स्नैक्स","साबुन और पर्सनल केयर","घर की सफाई","अन्य घरेलू सामान"];
-
-let db,uid,products=[],cart={},active="सभी",ready=false;
-
-const raw=[
-["चावल","Rice","अनाज और आटा","🍚"],
-["गेहूं","Wheat","अनाज और आटा","🌾"],
-["आटा","Wheat Flour","अनाज और आटा","🌾"],
-["दूध","Milk","रोजमर्रा की चीजें","🥛"],
-["आलू","Potato","सब्जियां","🥔"],
-["प्याज","Onion","सब्जियां","🧅"]
+const categories=[
+"सभी","अनाज और आटा","दाल और राजमा","तेल और घी",
+"मसाले","रोजमर्रा की चीजें","सब्जियां","फल",
+"नाश्ता और स्नैक्स","साबुन और पर्सनल केयर",
+"घर की सफाई","अन्य घरेलू सामान"
 ];
 
-const fallback=raw.map((p,i)=>({
-id:"demo"+i,name:p[0],english:p[1],
-category:p[2],emoji:p[3],active:true
-}));
+let db,uid,products=[],cart={},active="सभी";
+
+const raw=[
+["चावल","Rice","अनाज और आटा","🍚","kg","rice chawal"],
+["बासमती चावल","Basmati Rice","अनाज और आटा","🍚","kg","basmati"],
+["सोनामसूरी चावल","Sona Masoori Rice","अनाज और आटा","🍚","kg","sona masoori"],
+["गेहूं","Wheat","अनाज और आटा","🌾","kg","gehun wheat"],
+["आटा","Wheat Flour","अनाज और आटा","🌾","kg","atta flour"],
+["मैदा","Maida","अनाज और आटा","🥯","kg","flour"],
+["सूजी","Semolina","अनाज और आटा","🌾","kg","rava"],
+["बेसन","Gram Flour","अनाज और आटा","🟡","kg","besan"],
+["मक्का","Maize","अनाज और आटा","🌽","kg","corn"],
+["दलिया","Broken Wheat","अनाज और आटा","🥣","kg","daliya"],
+
+["अरहर दाल","Toor Dal","दाल और राजमा","🫘","kg","arhar tur dal"],
+["मसूर दाल","Masoor Dal","दाल और राजमा","🫘","kg","masoor"],
+["मूंग दाल","Moong Dal","दाल और राजमा","🫘","kg","moong"],
+["चना दाल","Chana Dal","दाल और राजमा","🫘","kg","chana"],
+["उड़द दाल","Urad Dal","दाल और राजमा","🫘","kg","urad"],
+["काला चना","Black Chickpeas","दाल और राजमा","🫘","kg","kala chana"],
+["सफेद चना","White Chickpeas","दाल और राजमा","🫘","kg","kabuli chana"],
+["राजमा","Kidney Beans","दाल और राजमा","🫘","kg","rajma"],
+["सफेद मटर","White Peas","दाल और राजमा","🫛","kg","matar"],
+["सोयाबीन","Soybean","दाल और राजमा","🫘","kg","soy"],
+
+["सरसों तेल","Mustard Oil","तेल और घी","🫗","kg","mustard oil"],
+["रिफाइंड तेल","Refined Oil","तेल और घी","🫗","kg","refined"],
+["सोयाबीन तेल","Soybean Oil","तेल और घी","🫗","kg","soybean oil"],
+["सूरजमुखी तेल","Sunflower Oil","तेल और घी","🌻","kg","sunflower"],
+["देसी घी","Desi Ghee","तेल और घी","🧈","kg","ghee"],
+["मक्खन","Butter","तेल और घी","🧈","piece","butter"],
+
+["हल्दी","Turmeric","मसाले","🟡","kg","haldi"],
+["लाल मिर्च","Red Chilli","मसाले","🌶️","kg","mirchi"],
+["धनिया","Coriander","मसाले","🌿","kg","dhaniya"],
+["जीरा","Cumin","मसाले","🌱","kg","jeera"],
+["गरम मसाला","Garam Masala","मसाले","🥘","kg","masala"],
+["काली मिर्च","Black Pepper","मसाले","⚫","kg","black pepper"],
+["राई","Mustard Seeds","मसाले","🌱","kg","rai"],
+["हींग","Asafoetida","मसाले","🧂","piece","hing"],
+["अजवाइन","Carom Seeds","मसाले","🌿","kg","ajwain"],
+["मेथी दाना","Fenugreek","मसाले","🌿","kg","methi"],
+
+["नमक","Salt","रोजमर्रा की चीजें","🧂","kg","salt"],
+["चीनी","Sugar","रोजमर्रा की चीजें","🍬","kg","sugar"],
+["गुड़","Jaggery","रोजमर्रा की चीजें","🍯","kg","gud"],
+["चाय पत्ती","Tea","रोजमर्रा की चीजें","🍵","piece","tea chai"],
+["कॉफी","Coffee","रोजमर्रा की चीजें","☕","piece","coffee"],
+["दूध","Milk","रोजमर्रा की चीजें","🥛","piece","milk doodh"],
+["दही","Curd","रोजमर्रा की चीजें","🥣","piece","dahi"],
+["पनीर","Paneer","रोजमर्रा की चीजें","🧀","kg","paneer"],
+["ब्रेड","Bread","रोजमर्रा की चीजें","🍞","piece","bread"],
+["अंडा","Egg","रोजमर्रा की चीजें","🥚","piece","anda"],
+["शहद","Honey","रोजमर्रा की चीजें","🍯","piece","honey"],
+["पापड़","Papad","रोजमर्रा की चीजें","🫓","piece","papad"],
+
+["आलू","Potato","सब्जियां","🥔","kg","aloo"],
+["प्याज","Onion","सब्जियां","🧅","kg","pyaj"],
+["टमाटर","Tomato","सब्जियां","🍅","kg","tamatar"],
+["बैंगन","Brinjal","सब्जियां","🍆","kg","baingan"],
+["भिंडी","Lady Finger","सब्जियां","🥬","kg","bhindi"],
+["गोभी","Cauliflower","सब्जियां","🥦","kg","gobhi"],
+["पत्ता गोभी","Cabbage","सब्जियां","🥬","kg","patta gobhi"],
+["गाजर","Carrot","सब्जियां","🥕","kg","gajar"],
+["मूली","Radish","सब्जियां","🥕","kg","mooli"],
+["खीरा","Cucumber","सब्जियां","🥒","kg","kheera"],
+["लौकी","Bottle Gourd","सब्जियां","🥒","kg","lauki"],
+["कद्दू","Pumpkin","सब्जियां","🎃","kg","kaddu"],
+["करेला","Bitter Gourd","सब्जियां","🥒","kg","karela"],
+["परवल","Pointed Gourd","सब्जियां","🥒","kg","parwal"],
+["नेनुआ","Sponge Gourd","सब्जियां","🥒","kg","nenua"],
+["तोरई","Ridge Gourd","सब्जियां","🥒","kg","torai"],
+["शिमला मिर्च","Capsicum","सब्जियां","🫑","kg","shimla mirch"],
+["हरी मिर्च","Green Chilli","सब्जियां","🌶️","kg","hari mirch"],
+["लहसुन","Garlic","सब्जियां","🧄","kg","lahsun"],
+["अदरक","Ginger","सब्जियां","🫚","kg","adrak"],
+["पालक","Spinach","सब्जियां","🥬","kg","palak"],
+["धनिया पत्ता","Coriander Leaves","सब्जियां","🌿","kg","hara dhaniya"],
+["मटर","Green Peas","सब्जियां","🫛","kg","green peas"],
+["बीन्स","Beans","सब्जियां","🫛","kg","beans"],
+["चुकंदर","Beetroot","सब्जियां","🫜","kg","beet"],
+["मेथी पत्ता","Fenugreek Leaves","सब्जियां","🌿","kg","methi leaves"],
+
+["सेब","Apple","फल","🍎","kg","apple"],
+["केला","Banana","फल","🍌","kg","banana kela"],
+["संतरा","Orange","फल","🍊","kg","orange"],
+["मौसमी","Sweet Lime","फल","🍊","kg","mosambi"],
+["अमरूद","Guava","फल","🍐","kg","guava"],
+["पपीता","Papaya","फल","🍈","kg","papaya"],
+["अनार","Pomegranate","फल","🍎","kg","anar"],
+["अंगूर","Grapes","फल","🍇","kg","grapes"],
+["तरबूज","Watermelon","फल","🍉","kg","watermelon"],
+["खरबूजा","Muskmelon","फल","🍈","kg","kharbuja"],
+["आम","Mango","फल","🥭","kg","mango"],
+["नारियल","Coconut","फल","🥥","piece","nariyal"],
+["नींबू","Lemon","फल","🍋","kg","nimbu"],
+
+["बिस्कुट","Biscuits","नाश्ता और स्नैक्स","🍪","piece","biscuit"],
+["नमकीन","Namkeen","नाश्ता और स्नैक्स","🥨","piece","namkeen"],
+["चिप्स","Chips","नाश्ता और स्नैक्स","🍟","piece","chips"],
+["मैगी","Noodles","नाश्ता और स्नैक्स","🍜","piece","maggi noodles"],
+["चॉकलेट","Chocolate","नाश्ता और स्नैक्स","🍫","piece","chocolate"],
+["टॉफी","Toffee","नाश्ता और स्नैक्स","🍬","piece","toffee"],
+["जैम","Jam","नाश्ता और स्नैक्स","🍓","piece","jam"],
+["सॉस","Sauce","नाश्ता और स्नैक्स","🍅","piece","sauce ketchup"],
+["मुरमुरा","Puffed Rice","नाश्ता और स्नैक्स","🍚","kg","murmura"],
+["पोहा","Poha","नाश्ता और स्नैक्स","🥣","kg","poha"],
+
+["नहाने का साबुन","Bath Soap","साबुन और पर्सनल केयर","🧼","piece","soap"],
+["शैम्पू","Shampoo","साबुन और पर्सनल केयर","🧴","piece","shampoo"],
+["टूथपेस्ट","Toothpaste","साबुन और पर्सनल केयर","🪥","piece","toothpaste"],
+["टूथब्रश","Toothbrush","साबुन और पर्सनल केयर","🪥","piece","brush"],
+["हेयर ऑयल","Hair Oil","साबुन और पर्सनल केयर","🧴","piece","hair oil"],
+["कंघी","Comb","साबुन और पर्सनल केयर","💇","piece","comb"],
+["फेस वॉश","Face Wash","साबुन और पर्सनल केयर","🧴","piece","facewash"],
+
+["कपड़े धोने का पाउडर","Detergent Powder","घर की सफाई","🧺","piece","washing powder"],
+["डिशवॉश बार","Dishwash Bar","घर की सफाई","🧽","piece","bartan soap"],
+["फिनाइल","Phenyl","घर की सफाई","🧴","piece","phenyl"],
+["फ्लोर क्लीनर","Floor Cleaner","घर की सफाई","🧹","piece","cleaner"],
+["कचरा बैग","Garbage Bags","घर की सफाई","🗑️","piece","garbage bag"],
+["टिश्यू पेपर","Tissue Paper","घर की सफाई","🧻","piece","tissue"],
+
+["माचिस","Matchbox","अन्य घरेलू सामान","🔥","piece","matchbox"],
+["मोमबत्ती","Candle","अन्य घरेलू सामान","🕯️","piece","candle"],
+["अगरबत्ती","Incense Sticks","अन्य घरेलू सामान","🪔","piece","agarbatti"],
+["बैटरी","Battery","अन्य घरेलू सामान","🔋","piece","battery"],
+["एल्युमिनियम फॉइल","Aluminium Foil","अन्य घरेलू सामान","📦","piece","foil"]
+];
+
+function norm(s){
+return String(s||"").toLowerCase().normalize("NFKC")
+.replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
 
 function safe(s){
 return String(s??"").replace(/[&<>"']/g,c=>({
@@ -153,23 +279,53 @@ function price(n){
 return "₹"+Number(n||0).toFixed(2);
 }
 
-function norm(s){
-return String(s||"").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-}
-
 function isKg(p){
-let u=String(p.priceUnit||"").toLowerCase();
+let u=String(p.priceUnit||p.unit||"").toLowerCase();
 if(u.includes("kg")||u.includes("किलो")||u.includes("kilo"))return true;
 if(u.includes("piece")||u.includes("पीस"))return false;
-return ["अनाज और आटा","दाल और राजमा"].includes(p.category);
+return ["अनाज और आटा","दाल और राजमा","सब्जियां","फल","तेल और घी","मसाले"].includes(p.category);
+}
+
+// Built-in catalogue + Firebase catalogue
+const defaults=raw.map((p,i)=>({
+id:"catalog"+i,
+name:p[0],
+english:p[1],
+category:p[2],
+emoji:p[3],
+unit:p[4],
+priceUnit:p[4],
+aliases:p[5],
+active:true
+}));
+
+function mergeProducts(firebaseProducts){
+const map=new Map();
+
+defaults.forEach(p=>map.set(norm(p.name),p));
+
+firebaseProducts.forEach(p=>{
+const key=norm(p.name);
+if(!key)return;
+const old=map.get(key);
+map.set(key,{
+...(old||{}),
+...p,
+id:p.id,
+emoji:p.emoji||old?.emoji||"🛒",
+active:p.active!==false
+});
+});
+
+return [...map.values()].filter(p=>p.active!==false);
 }
 
 function render(){
 let q=norm($("q").value);
 
 let list=products.filter(p=>
-p.active!==false &&
-(active==="सभी"||p.category===active) &&
+p.active!==false&&
+(active==="सभी"||p.category===active)&&
 norm([p.name,p.english,p.aliases].join(" ")).includes(q)
 );
 
@@ -186,7 +342,7 @@ ${p.imageUrl?
 `<img class="photo" src="${safe(p.imageUrl)}" alt="${safe(p.name)}">`:
 `<div class="emoji">${safe(p.emoji||"🛒")}</div>`}
 <b>${safe(p.name)}</b>
-<div class="muted">${safe(p.english)} · ${safe(p.category)}</div>
+<div class="muted">${safe(p.english||"")} · ${safe(p.category||"")}</div>
 <p class="price">${hasPrice?price(p.price)+(kg?"/किलो":"/पीस"):"कीमत दुकान पर"}</p>
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
 <input class="qty" type="number" min="1" step="1" value="${kg?200:1}" data-qty="${safe(p.id)}">
@@ -198,15 +354,15 @@ ${kg?`<select class="unit" data-unit="${safe(p.id)}"><option value="g">ग्र
 }
 
 function countCart(){
-let n=Object.keys(cart).length;
-$("total").textContent=n+" सामान";
+$("total").textContent=Object.keys(cart).length+" सामान";
 }
 
 function addProduct(id){
 let p=products.find(x=>x.id===id);
 if(!p)return;
 
-let value=Number(document.querySelector(`[data-qty="${CSS.escape(id)}"]`).value);
+let input=document.querySelector(`[data-qty="${CSS.escape(id)}"]`);
+let value=Number(input.value);
 let kg=isKg(p);
 let unit=kg?document.querySelector(`[data-unit="${CSS.escape(id)}"]`).value:"piece";
 
@@ -275,25 +431,28 @@ b.onclick=()=>$(b.dataset.close).classList.remove("open");
 function cartTotal(){
 return Object.entries(cart).reduce((sum,[id,c])=>{
 let p=products.find(x=>x.id===id);
-if(!p)return sum;
+if(!p||p.price==null||p.price==="")return sum;
 return sum+Number(p.price||0)*c.qty;
 },0);
 }
 
 function showCart(){
 let ids=Object.keys(cart);
+
 $("lines").innerHTML=ids.map(id=>{
 let p=products.find(x=>x.id===id);
 if(!p)return "";
+
 let kg=isKg(p),qty=cart[id].qty;
 let display=kg?qty*1000:qty;
-let amount=Number(p.price||0)*qty;
+let hasPrice=p.price!==undefined&&p.price!==null&&p.price!=="";
+let amount=hasPrice?Number(p.price)*qty:0;
 
 return `
 <div class="cartline">
 <b>${safe(p.name)}</b>
 <div class="muted">${kg?"कीमत प्रति किलो":"कीमत प्रति पीस"}</div>
-<div class="price">${price(amount)}</div>
+<div class="price">${hasPrice?price(amount):"कीमत दुकान पर तय होगी"}</div>
 <div class="cart-actions">
 <input class="qty" type="number" min="1" step="1" value="${display}" data-edit="${safe(id)}">
 ${kg?`<select class="unit" data-editunit="${safe(id)}"><option value="g">ग्राम</option><option value="kg">किलो</option></select>`:"<span>पीस</span>"}
@@ -304,11 +463,7 @@ ${kg?`<select class="unit" data-editunit="${safe(id)}"><option value="g">ग्�
 }).join("")||"कार्ट खाली है";
 
 $("grandTotal").textContent="कुल कीमत: "+price(cartTotal());
-
-document.querySelectorAll("[data-editunit]").forEach(s=>{
-s.value="g";
-});
-
+document.querySelectorAll("[data-editunit]").forEach(s=>s.value="g");
 $("cart").classList.add("open");
 }
 
@@ -334,8 +489,9 @@ if(!Number.isFinite(v)||v<=0){
 alert("सही मात्रा डालें");return;
 }
 
-let qty=isKg(p)?
-v/(document.querySelector(`[data-editunit="${CSS.escape(id)}"]`).value==="g"?1000:1):v;
+let kg=isKg(p);
+let unit=kg?document.querySelector(`[data-editunit="${CSS.escape(id)}"]`).value:"piece";
+let qty=kg&&unit==="g"?v/1000:v;
 
 if(p.stock!=null&&Number(p.stock)>0&&qty>Number(p.stock)){
 alert("इतना स्टॉक उपलब्ध नहीं है");return;
@@ -360,9 +516,11 @@ alert("पहले सामान जोड़ें");return;
 }
 
 let total=cartTotal();
-let lines=selected.map(x=>{
+
+let orderLines=selected.map(x=>{
 let qty=cart[x.id].qty;
-return `${x.name} - ${isKg(x)?qty*1000+" ग्राम":qty+" पीस"} - ${price(Number(x.price||0)*qty)}`;
+let hasPrice=x.price!==undefined&&x.price!==null&&x.price!=="";
+return `${x.name} - ${isKg(x)?qty*1000+" ग्राम":qty+" पीस"} - ${hasPrice?price(Number(x.price)*qty):"कीमत दुकान पर तय होगी"}`;
 });
 
 let message=`Apna Dukaan Order
@@ -370,15 +528,15 @@ let message=`Apna Dukaan Order
 मोबाइल: ${p.phone}
 पता: ${p.address}
 
-${lines.join("\n")}
+${orderLines.join("\n")}
 
-कुल: ${price(total)}
+कुल (उपलब्ध कीमतों के अनुसार): ${price(total)}
 नोट: ${$("note").value}`;
 
 try{
 if(db&&uid){
 await addDoc(collection(db,"orders"),{
-uid,customer:p,items:lines,total,
+uid,customer:p,items:orderLines,total,
 note:$("note").value,
 status:"new",
 createdAt:serverTimestamp()
@@ -404,36 +562,4 @@ const auth=getAuth(app);
 const cred=await signInAnonymously(auth);
 uid=cred.user.uid;
 
-onSnapshot(collection(db,"products"),snap=>{
-let data=snap.docs.map(d=>({id:d.id,...d.data()}));
-products=data.length?data.filter(p=>p.active!==false):fallback;
-$("sync").textContent="✓ सामान और कीमत अपडेट हैं";
-render();
-countCart();
-},e=>{
-$("sync").textContent="सामान लोड नहीं हुआ: "+e.message;
-});
-
-onSnapshot(collection(db,"ads"),snap=>{
-let ad=snap.docs.map(d=>d.data()).find(x=>x.active);
-$("ad").innerHTML=ad?
-(ad.imageUrl?
-`<a href="${safe(ad.link||"#")}"><img style="width:100%;border-radius:15px" src="${safe(ad.imageUrl)}"></a>`:
-`<div class="hero"><b>${safe(ad.title)}</b><p>${safe(ad.description||"")}</p></div>`):"";
-});
-}
-
-profileLoad();
-render();
-countCart();
-
-try{
-await startFirebase();
-}catch(e){
-$("sync").textContent="Firebase कनेक्शन समस्या: "+e.message;
-products=fallback;
-render();
-}
-</script>
-</body>
-</html>
+onSnapshot(collection(db,"produ
