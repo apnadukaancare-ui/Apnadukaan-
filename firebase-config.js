@@ -1,2 +1,10 @@
-export const firebaseConfig={apiKey:"PASTE_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT.firebasestorage.app",messagingSenderId:"PASTE_SENDER_ID",appId:"PASTE_APP_ID"};
-export const ADMIN_UID="PASTE_ADMIN_USER_UID";
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyD8rhw652kwwpK12tcmKPSg__Lwo0TLBwE",
+  authDomain: "apnadukaan2-0.firebaseapp.com",
+  projectId: "apnadukaan2-0",
+  storageBucket: "apnadukaan2-0.firebasestorage.app",
+  messagingSenderId: "673122643207",
+  appId: "1:673122643207:web:38053c7c1dc196afa669a2",
+  measurementId: "G-Q0MXR56H2W"
+};
