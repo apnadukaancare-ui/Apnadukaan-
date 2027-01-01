@@ -331,7 +331,7 @@ button.disabled=true;
 $("importMsg").textContent="Firebase में सामान सेव हो रहा है...";
 try{
 const snap=await getDocs(collection(db,"products"));
-const existing=new Set(
+  const existing=new Set(
 snap.docs.map(d=>normName(d.data().name)).filter(Boolean)
 );
 let added=0, skipped=0;
@@ -389,7 +389,7 @@ $("saveAd").onclick=async()=>{
     const id=$("aid").value;
     const old=adsCache.find(x=>x.id===id);
     const files=[...$("aphoto").files];
-const videoFile=$("avideo").files[0];
+    const videoFile=$("avideo").files[0];
 
     if(!$("atitle").value.trim()){
       $("amsg").textContent="विज्ञापन का Title लिखें।";
@@ -505,47 +505,61 @@ renderProducts();
 
 $("productSearch").oninput=renderProducts;
 
-document.querySelectorAll("[data-edit]").forEach(b=>{
-b.onclick=()=>{
-const p=cache.find(x=>x.id===b.dataset.edit);
-if(!p)return;
-$("pid").value=p.id;
-$("name").value=p.name||"";
-$("en").value=p.english||"";
-$("cat").value=p.category||"अन्य घरेलू सामान";
-$("price").value=p.price??"";
-$("unit").value=p.unit||"kg";
-$("mrp").value=p.mrp??"";
-$("stock").value=p.stock??0;
-$("aliases").value=p.aliases||"";
-$("desc").value=p.description||"";
-$("active").checked=p.active!==false;
-$("pmsg").textContent="Product Edit हो रहा है";
-window.scrollTo({top:0,behavior:"smooth"});
-};
-});
+// Product actions: delegated click handling survives list refreshes
+const productList=$("plist");
+productList.onclick=async(event)=>{
+  const button=event.target.closest("button");
+  if(!button)return;
+  const editId=button.dataset.edit;
+  const hideId=button.dataset.hide;
+  const deleteId=button.dataset.del;
 
-document.querySelectorAll("[data-hide]").forEach(b=>{
-b.onclick=async()=>{
-const p=cache.find(x=>x.id===b.dataset.hide);
-if(!p)return;
-try{
-await updateDoc(doc(db,"products",p.id),{active:p.active===false});
-await refresh();
-}catch(e){alert(e.message);}
-};
-});
+  if(editId){
+    const p=cache.find(x=>x.id===editId);
+    if(!p){$("pmsg").textContent="Product नहीं मिला। सूची Refresh करें।";return;}
+    $("pid").value=p.id;
+    $("name").value=p.name||"";
+    $("en").value=p.english||"";
+    $("cat").value=p.category||"अन्य घरेलू सामान";
+    $("price").value=p.price??"";
+    $("unit").value=p.unit||"kg";
+    $("mrp").value=p.mrp??"";
+    $("stock").value=p.stock??0;
+    $("aliases").value=p.aliases||"";
+    $("desc").value=p.description||"";
+    $("active").checked=p.active!==false;
+    $("pmsg").textContent="अब Product में बदलाव करें और ‘सामान सेव करें’ दबाएँ।";
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
 
-document.querySelectorAll("[data-del]").forEach(b=>{
-b.onclick=async()=>{
-if(!confirm("क्या आप यह Product Delete करना चाहते हैं?"))return;
-try{
-await deleteDoc(doc(db,"products",b.dataset.del));
-reset();
-await refresh();
-}catch(e){alert(e.message);}
+  if(hideId){
+    const p=cache.find(x=>x.id===hideId);
+    if(!p)return;
+    button.disabled=true;
+    try{
+      await updateDoc(doc(db,"products",p.id),{active:p.active===false});
+      $("pmsg").textContent=p.active===false?"Product फिर से Active हो गया ✓":"Product Hide हो गया ✓";
+      await refresh();
+    }catch(e){
+      $("pmsg").textContent="Hide/Show Error: "+(e?.message||String(e));
+    }finally{button.disabled=false;}
+    return;
+  }
+
+  if(deleteId){
+    if(!confirm("क्या आप यह Product Delete करना चाहते हैं?"))return;
+    button.disabled=true;
+    try{
+      await deleteDoc(doc(db,"products",deleteId));
+      $("pmsg").textContent="Product Delete हो गया ✓";
+      if($("pid").value===deleteId)reset();
+      await refresh();
+    }catch(e){
+      $("pmsg").textContent="Delete Error: "+(e?.message||String(e));
+    }finally{button.disabled=false;}
+  }
 };
-});
 
 /* ADS */
 
@@ -626,7 +640,7 @@ return dt&&dt>=today;
 }).length;
 $("orderCount").textContent=allOrders.length;
 $("salesTotal").textContent="₹"+totalSales.toFixed(2);
-$("todayCount").textContent=todayOrders;
+  $("todayCount").textContent=todayOrders;
 
 $("orders").innerHTML=allOrders.map(x=>{
 const dt=x.createdAt?.toDate?x.createdAt.toDate():(x.createdAt?new Date(x.createdAt):null);
