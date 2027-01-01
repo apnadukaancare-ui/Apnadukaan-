@@ -567,12 +567,11 @@ async function startFirebase(){
     $("sync").textContent = "Firebase से सामान लोड हो रहा है...";
 
     onSnapshot(
-      collection(db,"products"),
-
-      snapshot => {
-        const firebaseProducts = snapshot.docs.map(d => ({
-          id: d.id,
-          ...d.data()
+      collection(db, "products"),
+      (snapshot) => {
+        const firebaseProducts = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
         }));
 
         products = mergeProducts(firebaseProducts);
@@ -583,15 +582,14 @@ async function startFirebase(){
         $("sync").textContent =
           products.length + " सामान उपलब्ध हैं ✓";
       },
-
-      error => {
+      (error) => {
         console.error("Products Error:", error);
         $("sync").textContent =
           "सामान लोड नहीं हुआ: " + error.message;
       }
     );
 
-  }catch(error){
+  } catch(error) {
     console.error(error);
     $("sync").textContent =
       "Firebase Error: " + error.message;
