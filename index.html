@@ -26,7 +26,7 @@ main{max-width:950px;margin:auto;padding:14px}
 .chip{white-space:nowrap;border:1px solid #d5e2d8;border-radius:22px;background:white;padding:10px 14px}
 .chip.active{background:#08744b;color:white}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.item{background:white;border:1px solid #dce7df;border-radius:15px;padding:11px;min-width:0}
+.item{background:white;border:1px solid #dce7df;border-radius:15px;padding:11px;min-width:0;cursor:pointer}.item:active{transform:scale(.99)}
 .photo{width:100%;height:110px;object-fit:cover;border-radius:10px}
 .emoji{height:110px;display:grid;place-items:center;background:linear-gradient(135deg,#e7f5ed,#f4f8ff);border-radius:10px;font-size:53px}
 .muted{color:#69766e;font-size:13px}
@@ -45,7 +45,7 @@ main{max-width:950px;margin:auto;padding:14px}
 .danger{background:#b42318;color:white}
 .total{font-size:19px;font-weight:800;margin:18px 0}
 .status{font-size:13px;color:#07583b;margin:8px 0}
-@media(min-width:650px){
+.detail-photo{width:100%;height:220px;object-fit:cover;border-radius:14px;background:#eef7f0}.detail-emoji{height:220px;display:grid;place-items:center;font-size:90px;background:#eef7f0;border-radius:14px}.detail-title{font-size:23px;margin:12px 0 4px}.detail-desc{color:#607168;white-space:pre-wrap;margin:10px 0}.detail-buy{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}.detail-buy input{width:110px;padding:12px;border:1px solid #d5e2d8;border-radius:10px;font:inherit}.detail-buy select{padding:12px;border:1px solid #d5e2d8;border-radius:10px;font:inherit}\n@media(min-width:650px){
 .grid{grid-template-columns:repeat(3,1fr)}
 .modal{align-items:center}
 .sheet{max-width:560px;border-radius:20px}
@@ -107,7 +107,7 @@ main{max-width:950px;margin:auto;padding:14px}
 </div>
 </div>
 
-<div class="modal" id="cart">
+<div class="modal" id="productDetail">\n<div class="sheet">\n<div id="detailContent"></div>\n<button class="btn light" data-close="productDetail">बंद करें</button>\n</div>\n</div>\n\n<div class="modal" id="cart">
 <div class="sheet">
 <h2>आपका कार्ट</h2>
 <div id="lines"></div>
@@ -177,12 +177,13 @@ let kg=isKg(p);
 let hasPrice=p.price!==undefined&&p.price!==null&&p.price!=="";
 
 return `
-<div class="item">
+<div class="item" data-product="${safe(p.id)}">
 ${p.imageUrl?
 `<img class="photo" src="${safe(p.imageUrl)}" alt="${safe(p.name)}">`:
 `<div class="emoji">${safe(p.emoji||"🛒")}</div>`}
 <b>${safe(p.name)}</b>
 <div class="muted">${safe(p.english||"")} · ${safe(p.category||"")}</div>
+<div class="muted">विवरण देखने के लिए खोलें</div>
 <p class="price">${hasPrice?price(p.price)+(kg?"/किलो":"/पीस"):"कीमत दुकान पर"}</p>
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
 <input class="qty" type="number" min="1" step="1" value="${kg?200:1}" data-qty="${safe(p.id)}">
@@ -197,35 +198,53 @@ function countCart(){
 $("total").textContent=Object.keys(cart).length+" सामान";
 }
 
-function addProduct(id){
+function addProduct(id,valueOverride=null,unitOverride=null){
 let p=products.find(x=>x.id===id);
 if(!p)return;
-
-let input=document.querySelector(`[data-qty="${CSS.escape(id)}"]`);
-let value=Number(input.value);
+let input=valueOverride!==null?null:document.querySelector(`[data-qty="${CSS.escape(id)}"]`);
+let value=valueOverride!==null?Number(valueOverride):Number(input?.value);
 let kg=isKg(p);
-let unit=kg?document.querySelector(`[data-unit="${CSS.escape(id)}"]`).value:"piece";
-
-if(!Number.isFinite(value)||value<=0){
-alert("सही मात्रा डालें");return;
-}
-
+let unit=kg?(unitOverride||(document.querySelector(`[data-unit="${CSS.escape(id)}"]`)?.value||"g")):"piece";
+if(!Number.isFinite(value)||value<=0){alert("सही मात्रा डालें");return;}
 let qty=kg&&unit==="g"?value/1000:value;
-
 if(p.stock!=null&&Number(p.stock)>0&&qty+(cart[id]?.qty||0)>Number(p.stock)){
 alert("इतना स्टॉक उपलब्ध नहीं है");return;
 }
-
 cart[id]={qty:(cart[id]?.qty||0)+qty};
 countCart();
 alert("सामान कार्ट में जुड़ गया");
 }
 
+function openProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+const kg=isKg(p);
+const hasPrice=p.price!==undefined&&p.price!==null&&p.price!=="";
+$("detailContent").innerHTML=`
+${p.imageUrl?`<img class="detail-photo" src="${safe(p.imageUrl)}" alt="${safe(p.name)}">`:`<div class="detail-emoji">${safe(p.emoji||"🛒")}</div>`}
+<h2 class="detail-title">${safe(p.name)}</h2>
+<div class="muted">${safe(p.english||"")} · ${safe(p.category||"")}</div>
+<p class="price" style="font-size:20px">${hasPrice?price(p.price)+(kg?"/किलो":"/पीस"):"कीमत दुकान पर तय होगी"}</p>
+<div class="detail-desc">${safe(p.description||"इस सामान का विवरण उपलब्ध नहीं है।")}</div>
+<div class="detail-buy">
+<input id="detailQty" type="number" min="1" step="1" value="${kg?200:1}">
+${kg?`<select id="detailUnit"><option value="g">ग्राम</option><option value="kg">किलो</option></select>`:`<span>पीस</span>`}
+<button class="btn" id="detailAdd">कार्ट में जोड़ें</button>
+</div>`;
+$("productDetail").classList.add("open");
+$("detailAdd").onclick=()=>{
+addProduct(id,$("detailQty").value,kg?$("detailUnit").value:"piece");
+$("productDetail").classList.remove("open");
+};
+}
+
 $("items").addEventListener("click",e=>{
 let b=e.target.closest("[data-add]");
-if(b)addProduct(b.dataset.add);
+if(b){e.stopPropagation();addProduct(b.dataset.add);return;}
+if(e.target.closest("input,select"))return;
+let card=e.target.closest("[data-product]");
+if(card)openProduct(card.dataset.product);
 });
-
 $("cats").innerHTML=categories.map(c=>
 `<button class="chip ${c==="सभी"?"active":""}" data-cat="${safe(c)}">${safe(c)}</button>`
 ).join("");
