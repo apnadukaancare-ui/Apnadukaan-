@@ -4,7 +4,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08744b">
 <title>Apna Dukaan Admin</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f7f3;font:15px system-ui,"Noto Sans Devanagari",sans-serif;color:#18251e}
@@ -16,21 +18,24 @@ input,select,textarea{padding:11px;border:1px solid #ccd9d0;border-radius:9px;fo
 textarea{min-height:65px}
 .btn{border:0;background:#08744b;color:white;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;margin:3px}
 .light{background:#e7f4eb;color:#07583b}
+.danger{background:#b42318;color:white}
 .muted{color:#68766e;font-size:13px}
 .hide{display:none}
 .item{border-bottom:1px solid #ddd;padding:12px 0}
-.item img{width:48px;height:48px;object-fit:cover;vertical-align:middle;border-radius:7px}
+.item img{width:55px;height:55px;object-fit:cover;vertical-align:middle;border-radius:7px}
 .price{color:#07583b;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <b>🛒 Apna Dukaan – Admin Panel</b>
 <div>अलग दुकान प्रबंधन</div>
 </header>
 
 <main>
+
 <section class="card" id="loginBox">
 <h2>Admin Login</h2>
 <div class="field">Email<input id="email" type="email"></div>
@@ -42,18 +47,13 @@ textarea{min-height:65px}
 <div id="dash" class="hide">
 
 <section class="card">
-<button class="btn" id="logout">Logout</button>
+<button class="btn danger" id="logout">Logout</button>
 <h2>Product जोड़ें / बदलें</h2>
 
 <input id="pid" type="hidden">
 
-<div class="field">नाम हिंदी
-<input id="name">
-</div>
-
-<div class="field">English नाम
-<input id="en">
-</div>
+<div class="field">नाम हिंदी<input id="name"></div>
+<div class="field">English नाम<input id="en"></div>
 
 <div class="field">कैटेगरी
 <select id="cat">
@@ -71,37 +71,21 @@ textarea{min-height:65px}
 </select>
 </div>
 
-<div class="field">कीमत
-<input id="price" type="number" min="0" step="0.01" placeholder="जैसे 60">
-</div>
+<div class="field">कीमत<input id="price" type="number" min="0" step="0.01"></div>
 
 <div class="field">कीमत की यूनिट
 <select id="unit">
-<option value="kg">प्रति किलो (₹/kg)</option>
-<option value="litre">प्रति लीटर (₹/L)</option>
-<option value="piece">प्रति पीस (₹/piece)</option>
+<option value="kg">प्रति किलो</option>
+<option value="litre">प्रति लीटर</option>
+<option value="piece">प्रति पीस</option>
 </select>
 </div>
 
-<div class="field">MRP
-<input id="mrp" type="number" min="0" step="0.01">
-</div>
-
-<div class="field">Stock
-<input id="stock" type="number" min="0">
-</div>
-
-<div class="field">Search aliases
-<input id="aliases" placeholder="doodh milk दूध">
-</div>
-
-<div class="field">Photo
-<input id="photo" type="file" accept="image/*">
-</div>
-
-<div class="field">Description
-<textarea id="desc"></textarea>
-</div>
+<div class="field">MRP<input id="mrp" type="number" min="0"></div>
+<div class="field">Stock<input id="stock" type="number" min="0"></div>
+<div class="field">Search aliases<input id="aliases" placeholder="doodh milk दूध"></div>
+<div class="field">Photo<input id="photo" type="file" accept="image/*"></div>
+<div class="field">Description<textarea id="desc"></textarea></div>
 
 <label>
 <input id="active" type="checkbox" checked style="width:auto">
@@ -116,12 +100,14 @@ textarea{min-height:65px}
 </section>
 
 <section class="card">
-<h2>Products</h2>
+<h2>📦 सभी Products</h2>
 <div id="plist">Loading...</div>
 </section>
 
 <section class="card">
-<h2>Advertisement / Offers</h2>
+<h2>📢 Advertisement / Offers</h2>
+
+<input id="aid" type="hidden">
 
 <div class="field">Title
 <input id="atitle">
@@ -150,12 +136,17 @@ Active
 
 <p>
 <button class="btn" id="saveAd">विज्ञापन सेव करें</button>
+<button class="btn light" id="resetAd">नया विज्ञापन</button>
 </p>
-<div id="alist"></div>
+
+<p id="amsg" class="muted"></p>
+
+<h3>सभी विज्ञापन</h3>
+<div id="alist">Loading...</div>
 </section>
 
 <section class="card">
-<h2>Orders</h2>
+<h2>🛍️ Orders</h2>
 <div id="orders">Loading...</div>
 </section>
 
@@ -163,6 +154,7 @@ Active
 </main>
 
 <script type="module">
+
 import{initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
@@ -193,7 +185,8 @@ uploadBytes,
 getDownloadURL
 }from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-import{firebaseConfig,ADMIN_UID}from "./firebase-config.js";
+import{firebaseConfig,ADMIN_UID}
+from "./firebase-config.js";
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -204,8 +197,16 @@ const $=id=>document.getElementById(id);
 
 let user=null;
 let cache=[];
+let adsCache=[];
 
 const admin=()=>user&&user.uid===ADMIN_UID;
+
+function safe(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
 
 onAuthStateChanged(auth,async u=>{
 user=u;
@@ -224,9 +225,7 @@ if(u)$("msg").textContent="यह account Admin नहीं है";
 $("login").onclick=async()=>{
 try{
 await signInWithEmailAndPassword(
-auth,
-$("email").value,
-$("password").value
+auth,$("email").value,$("password").value
 );
 }catch(e){
 $("msg").textContent=e.message;
@@ -241,6 +240,8 @@ const r=ref(st,path);
 await uploadBytes(r,f);
 return await getDownloadURL(r);
 }
+
+/* PRODUCT FORM */
 
 function reset(){
 [
@@ -283,15 +284,14 @@ return;
 }
 
 let imageUrl=await upload(
-f,
-"products/"+Date.now()+"_"+(f?.name||"image")
+f,"products/"+Date.now()+"_"+(f?.name||"image")
 );
 
 const d={
 name:$("name").value.trim(),
 english:$("en").value.trim(),
 category:$("cat").value,
-price:price,
+price,
 unit:$("unit").value,
 mrp:mrp||0,
 stock:Math.max(0,Number($("stock").value)||0),
@@ -312,54 +312,85 @@ reset();
 await refresh();
 
 }catch(e){
-$("pmsg").textContent=e.message;
+$("pmsg").textContent="Error: "+e.message;
 }
 };
+
+/* RESET AD FORM */
+
+function resetAd(){
+[
+"aid","atitle","adesc","aphoto","alink","aend"
+].forEach(x=>$(x).value="");
+
+$("aactive").checked=true;
+$("amsg").textContent="";
+$("saveAd").textContent="विज्ञापन सेव करें";
+}
+
+$("resetAd").onclick=resetAd;
+
+/* REFRESH ALL DATA */
 
 async function refresh(){
 
 if(!admin())return;
 
+/* PRODUCTS */
+
 const s=await getDocs(collection(db,"products"));
 
 cache=s.docs.map(x=>({
-id:x.id,
-...x.data()
+id:x.id,...x.data()
 }));
 
 $("plist").innerHTML=cache.map(p=>`
 <div class="item">
-${p.imageUrl?`<img src="${p.imageUrl}">`:"🛒"}
-<b>${p.name}</b>
+
+${p.imageUrl?
+`<img src="${safe(p.imageUrl)}" alt="">`:"🛒"}
+
+<b>${safe(p.name||"बिना नाम")}</b>
+
 <div class="price">
 ₹${Number(p.price||0).toFixed(2)}
-/
-${p.unit==="kg"?"kg":p.unit==="litre"?"L":"piece"}
+/ ${safe(p.unit||"kg")}
 </div>
+
 <div class="muted">
-MRP ₹${p.mrp||0} · Stock ${p.stock||0}
+MRP ₹${p.mrp||0} · Stock ${p.stock??0}
 · ${p.active===false?"Hidden":"Active"}
 </div>
-<button class="btn" data-edit="${p.id}">Edit</button>
-<button class="btn" data-hide="${p.id}">
+
+<div class="actions">
+<button class="btn" data-edit="${safe(p.id)}">✏️ Edit</button>
+
+<button class="btn light" data-hide="${safe(p.id)}">
 ${p.active===false?"Show":"Hide"}
 </button>
-<button class="btn" data-del="${p.id}">Delete</button>
+
+<button class="btn danger" data-del="${safe(p.id)}">
+🗑️ Delete
+</button>
+</div>
 </div>
 `).join("")||"कोई Product नहीं है";
+
+/* PRODUCT EDIT */
 
 document.querySelectorAll("[data-edit]").forEach(b=>{
 b.onclick=()=>{
 const p=cache.find(x=>x.id===b.dataset.edit);
+if(!p)return;
 
 $("pid").value=p.id;
 $("name").value=p.name||"";
 $("en").value=p.english||"";
 $("cat").value=p.category||"अन्य घरेलू सामान";
-$("price").value=p.price||"";
+$("price").value=p.price??"";
 $("unit").value=p.unit||"kg";
-$("mrp").value=p.mrp||"";
-$("stock").value=p.stock||0;
+$("mrp").value=p.mrp??"";
+$("stock").value=p.stock??0;
 $("aliases").value=p.aliases||"";
 $("desc").value=p.description||"";
 $("active").checked=p.active!==false;
@@ -369,47 +400,138 @@ window.scrollTo({top:0,behavior:"smooth"});
 };
 });
 
+/* PRODUCT HIDE / SHOW */
+
 document.querySelectorAll("[data-hide]").forEach(b=>{
 b.onclick=async()=>{
 const p=cache.find(x=>x.id===b.dataset.hide);
+if(!p)return;
+
 await updateDoc(doc(db,"products",p.id),{
 active:p.active===false
 });
+
 await refresh();
 };
 });
 
+/* PRODUCT DELETE */
+
 document.querySelectorAll("[data-del]").forEach(b=>{
 b.onclick=async()=>{
-if(confirm("क्या आप यह Product Delete करना चाहते हैं?")){
+if(!confirm("क्या आप यह Product Delete करना चाहते हैं?"))return;
+
+try{
 await deleteDoc(doc(db,"products",b.dataset.del));
+reset();
 await refresh();
+}catch(e){
+alert(e.message);
 }
 };
 });
 
+/* ADVERTISEMENTS */
+
 const a=await getDocs(collection(db,"ads"));
 
-$("alist").innerHTML=a.docs.map(d=>{
-const x=d.data();
-return `
+adsCache=a.docs.map(d=>({
+id:d.id,...d.data()
+}));
+
+$("alist").innerHTML=adsCache.map(x=>`
 <div class="item">
-<b>${x.title||"Offer"}</b>
-– ${x.active?"Active":"Off"}
-<button class="btn" data-ad="${d.id}" data-on="${x.active}">
-Toggle
+
+${x.imageUrl?
+`<img src="${safe(x.imageUrl)}" alt="">`:"📢"}
+
+<b>${safe(x.title||"Offer")}</b>
+
+<div class="muted">
+${safe(x.description||"")}
+</div>
+
+<div class="muted">
+${x.active?"Active":"Off"}
+${x.endAt?" · End: "+safe(x.endAt):""}
+</div>
+
+<div class="actions">
+
+<button class="btn" data-adedit="${safe(x.id)}">
+✏️ Edit
 </button>
-</div>`;
-}).join("")||"कोई विज्ञापन नहीं";
+
+<button class="btn light" data-ad="${safe(x.id)}">
+${x.active?"Off":"On"}
+</button>
+
+<button class="btn danger" data-addel="${safe(x.id)}">
+🗑️ Delete
+</button>
+
+</div>
+</div>
+`).join("")||"कोई विज्ञापन नहीं";
+
+/* AD EDIT */
+
+document.querySelectorAll("[data-adedit]").forEach(b=>{
+b.onclick=()=>{
+const x=adsCache.find(a=>a.id===b.dataset.adedit);
+if(!x)return;
+
+$("aid").value=x.id;
+$("atitle").value=x.title||"";
+$("adesc").value=x.description||"";
+$("alink").value=x.link||"";
+$("aend").value=x.endAt||"";
+$("aactive").checked=x.active!==false;
+$("aphoto").value="";
+
+$("amsg").textContent="पुराना विज्ञापन Edit हो रहा है। नई फोटो न चुनने पर पुरानी फोटो रहेगी।";
+$("saveAd").textContent="बदलाव सेव करें";
+
+window.scrollTo({top:0,behavior:"smooth"});
+};
+});
+
+/* AD ON / OFF */
 
 document.querySelectorAll("[data-ad]").forEach(b=>{
 b.onclick=async()=>{
-await updateDoc(doc(db,"ads",b.dataset.ad),{
-active:b.dataset.on!=="true"
+const x=adsCache.find(a=>a.id===b.dataset.ad);
+if(!x)return;
+
+try{
+await updateDoc(doc(db,"ads",x.id),{
+active:x.active===false
 });
 await refresh();
+}catch(e){
+alert(e.message);
+}
 };
 });
+
+/* AD DELETE */
+
+document.querySelectorAll("[data-addel]").forEach(b=>{
+b.onclick=async()=>{
+if(!confirm("क्या आप यह विज्ञापन Delete करना चाहते हैं?"))return;
+
+try{
+await deleteDoc(doc(db,"ads",b.dataset.addel));
+resetAd();
+await refresh();
+alert("विज्ञापन Delete हो गया");
+}catch(e){
+alert(e.message);
+}
+};
+});
+
+/* ORDERS */
 
 const o=await getDocs(
 query(
@@ -421,12 +543,22 @@ limit(30)
 
 $("orders").innerHTML=o.docs.map(d=>{
 const x=d.data();
+
 return `
 <div class="item">
-<b>${x.customer?.name||"Customer"}</b>
-<div>${(x.items||[]).join(", ")}</div>
-<div class="muted">${x.customer?.phone||""}</div>
-<button class="btn" data-done="${d.id}">Delivered</button>
+<b>${safe(x.customer?.name||"Customer")}</b>
+<div>${(x.items||[]).map(safe).join(", ")}</div>
+<div class="muted">
+${safe(x.customer?.phone||"")}
+· ${safe(x.status||"new")}
+</div>
+<div class="price">
+₹${Number(x.total||0).toFixed(2)}
+</div>
+
+<button class="btn" data-done="${safe(d.id)}">
+Delivered
+</button>
 </div>`;
 }).join("")||"कोई ऑर्डर नहीं";
 
@@ -438,41 +570,54 @@ status:"delivered"
 await refresh();
 };
 });
+
 }
+
+/* SAVE OR UPDATE AD */
 
 $("saveAd").onclick=async()=>{
 if(!admin())return;
 
 try{
+
+const id=$("aid").value;
+const old=adsCache.find(x=>x.id===id);
 const f=$("aphoto").files[0];
 
-const imageUrl=await upload(
-f,
-"ads/"+Date.now()+"_"+(f?.name||"banner")
+if(!$("atitle").value.trim()){
+alert("विज्ञापन का Title लिखें");
+return;
+}
+
+let imageUrl=await upload(
+f,"ads/"+Date.now()+"_"+(f?.name||"banner")
 );
 
-await addDoc(collection(db,"ads"),{
-title:$("atitle").value,
-description:$("adesc").value,
-imageUrl,
-link:$("alink").value,
+const data={
+title:$("atitle").value.trim(),
+description:$("adesc").value.trim(),
+imageUrl:imageUrl||old?.imageUrl||"",
+link:$("alink").value.trim(),
 endAt:$("aend").value,
 active:$("aactive").checked
-});
+};
 
-$("atitle").value="";
-$("adesc").value="";
-$("aphoto").value="";
-$("alink").value="";
-$("aend").value="";
+if(id){
+await updateDoc(doc(db,"ads",id),data);
+$("amsg").textContent="विज्ञापन अपडेट हो गया ✓";
+}else{
+await addDoc(collection(db,"ads"),data);
+$("amsg").textContent="नया विज्ञापन सेव हो गया ✓";
+}
 
+resetAd();
 await refresh();
-alert("विज्ञापन सेव हो गया");
 
 }catch(e){
-$("pmsg").textContent=e.message;
+$("amsg").textContent="Error: "+e.message;
 }
 };
+
 </script>
 </body>
 </html>
