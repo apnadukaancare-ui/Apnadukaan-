@@ -107,6 +107,81 @@ main{max-width:950px;margin:auto;padding:14px}
   #productDetail .sheet{max-width:none;border-radius:0}
 }
 
+
+/* Product details: full-screen shopping-app layout */
+#productDetail.modal{
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  display:none;
+  align-items:stretch !important;
+  justify-content:stretch !important;
+  padding:0 !important;
+  margin:0 !important;
+  overflow:hidden !important;
+  background:#fff !important;
+  z-index:99999 !important;
+}
+#productDetail.modal.open{display:flex !important}
+#productDetail .sheet{
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  height:100% !important;
+  max-height:100% !important;
+  min-height:100% !important;
+  margin:0 !important;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom) !important;
+  border-radius:0 !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  background:#fff !important;
+}
+#productDetail .detail-bar{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:52px;
+  padding:8px 0;
+  background:#fff;
+  border-bottom:1px solid #e5eee7;
+}
+#productDetail .detail-photo,
+#productDetail .detail-emoji{
+  display:block;
+  width:100%;
+  height: min(42vh, 390px);
+  min-height:220px;
+  margin:14px 0 0;
+  object-fit:contain;
+  border-radius:16px;
+  background:#f1f5f2;
+}
+#productDetail .detail-emoji{display:grid;place-items:center;font-size:clamp(80px,22vw,130px)}
+#productDetail .detail-title{font-size:27px;line-height:1.25;margin:18px 0 5px}
+#productDetail .detail-desc{font-size:16px;line-height:1.65;margin:18px 0;white-space:pre-wrap}
+#productDetail .detail-buy{
+  position:sticky;
+  bottom:0;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:20px -16px 0;
+  padding:13px 16px calc(13px + env(safe-area-inset-bottom));
+  background:#fff;
+  border-top:1px solid #e5eee7;
+  box-shadow:0 -5px 18px #0000000a;
+}
+#productDetail .detail-buy input{width:105px}
+
 </style>
 </head>
 
@@ -296,9 +371,11 @@ ${kg?`<select id="detailUnit"><option value="g">ग्राम</option><option 
 <button class="btn" id="detailAdd">कार्ट में जोड़ें</button>
 </div>`;
 $("productDetail").classList.add("open");
+document.body.style.overflow="hidden";
 $("detailAdd").onclick=()=>{
 addProduct(id,$("detailQty").value,kg?$("detailUnit").value:"piece");
 $("productDetail").classList.remove("open");
+document.body.style.overflow="";
 };
 }
 
@@ -348,7 +425,7 @@ $("profile").classList.remove("open");
 };
 
 document.querySelectorAll("[data-close]").forEach(b=>{
-b.onclick=()=>$(b.dataset.close).classList.remove("open");
+b.onclick=()=>{ $(b.dataset.close).classList.remove("open"); if(b.dataset.close==="productDetail")document.body.style.overflow=""; };
 });
 
 function cartTotal(){
