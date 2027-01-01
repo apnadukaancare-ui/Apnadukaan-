@@ -386,7 +386,7 @@ main{max-width:1000px;padding:15px}
 .cartline{border-bottom:1px solid #E8EDF5}
 .total{color:var(--navy)}
 .status{color:#2459B5}
-.detail-photo,.detail-emoji{
+  .detail-photo,.detail-emoji{
   background:linear-gradient(145deg,#EDF3FF,#F8FAFF);
   border:1px solid #E4EBF7;
 }
@@ -448,7 +448,7 @@ main{max-width:1000px;padding:15px}
 <div class="brand">🛒 Apna Dukaan</div>
 आपकी अपनी किराना दुकान
 </div>
-<button class="btn light" id="profileBtn">👤 मेरी जानकारी</button>
+<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn light" id="myOrdersBtn">📦 मेरे ऑर्डर</button><button class="btn light" id="profileBtn">👤 मेरी जानकारी</button></div>
 </div>
 <div class="address">
 <b>DELIVERY ADDRESS</b>
@@ -495,6 +495,10 @@ main{max-width:1000px;padding:15px}
 </div>
 </div>
 
+<div class="modal" id="myOrders"><div class="sheet">
+<div class="detail-bar"><h2 style="margin:0">📦 मेरे ऑर्डर</h2><button class="btn light" data-close="myOrders">✕ बंद करें</button></div>
+<div class="muted" style="margin:8px 0 14px">यहाँ केवल इसी ग्राहक के ऑर्डर दिखाई देंगे।</div><div id="myOrdersList">ऑर्डर लोड हो रहे हैं...</div>
+</div></div>
 <div class="modal" id="productDetail">
 <div class="sheet">
 <div class="detail-bar"><b>प्रोडक्ट विवरण</b><button class="btn light" data-close="productDetail">✕ बंद करें</button></div>
@@ -518,7 +522,7 @@ main{max-width:1000px;padding:15px}
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,serverTimestamp,onSnapshot,doc,setDoc,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import{firebaseConfig}from"./firebase-config.js";
+import{firebaseConfig}from"./firebase-config.js";
 
 const $=id=>document.getElementById(id);
 
@@ -603,7 +607,7 @@ let kg=isKg(p);
 let unit=kg?(unitOverride||(document.querySelector(`[data-unit="${CSS.escape(id)}"]`)?.value||"g")):"piece";
 if(!Number.isFinite(value)||value<=0){alert("सही मात्रा डालें");return;}
 let qty=kg&&unit==="g"?value/1000:value;
-if(p.stock!=null&&Number(p.stock)>0&&qty+(cart[id]?.qty||0)>Number(p.stock)){
+  if(p.stock!=null&&Number(p.stock)>0&&qty+(cart[id]?.qty||0)>Number(p.stock)){
 alert("इतना स्टॉक उपलब्ध नहीं है");return;
 }
 cart[id]={qty:(cart[id]?.qty||0)+qty};
@@ -845,6 +849,45 @@ showCart();
 }
 };
 
+
+function orderDate(v){
+ const d=v?.toDate?v.toDate():(v?new Date(v):null);
+ return d&&!isNaN(d)?d.toLocaleString("hi-IN"):"";
+}
+function renderMyOrders(rows){
+ const host=$("myOrdersList");
+ if(!rows.length){host.innerHTML='<div class="item">अभी आपका कोई ऑर्डर नहीं है।</div>';return;}
+ host.innerHTML=rows.map(o=>{
+  const lines=(o.items||[]).map(it=>{
+   if(typeof it==="string")return `<li>${safe(it)}</li>`;
+   return `<li><b>${safe(it.name||"सामान")}</b> — ${safe(it.displayQty||`${it.qty||0} ${it.unitLabel||"पीस"}`)} — ${it.priceKnown?price(it.lineTotal):"कीमत दुकान पर तय होगी"}</li>`;
+  }).join("");
+  const status={new:"नया ऑर्डर",accepted:"ऑर्डर स्वीकार हुआ",preparing:"तैयार किया जा रहा है",delivered:"डिलीवर हो गया",cancelled:"रद्द"}[o.status]||o.status||"नया ऑर्डर";
+  return `<div class="item" style="margin-bottom:12px;cursor:default">
+   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#173B73">ऑर्डर ${safe(o.orderNumber||("AD-"+String(o.id).slice(-6).toUpperCase()))}</b><b class="price">${price(o.total||0)}</b></div>
+   <div class="muted">${safe(orderDate(o.createdAt))}</div><div style="margin:8px 0"><b>स्थिति:</b> ${safe(status)}</div>
+   <ul style="padding-left:20px;margin:8px 0">${lines}</ul>
+   <div style="border-top:1px solid #e5ebf5;padding-top:8px;font-weight:800;color:#173B73">आपका कुल बिल: ${price(o.total||0)}</div>
+  </div>`;
+ }).join("");
+}
+async function loadMyOrders(){
+ const host=$("myOrdersList");
+ if(!db||!uid){host.textContent="कनेक्शन उपलब्ध नहीं है।";return;}
+ host.textContent="आपके ऑर्डर लोड हो रहे हैं...";
+ try{
+  const snap=await getDocs(query(collection(db,"orders"),where("uid","==",uid)));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  rows.sort((a,b)=>{
+   const ta=a.createdAt?.toMillis?a.createdAt.toMillis():new Date(a.createdAt||0).getTime();
+   const tb=b.createdAt?.toMillis?b.createdAt.toMillis():new Date(b.createdAt||0).getTime();
+   return tb-ta;
+  });
+  renderMyOrders(rows);
+ }catch(e){host.textContent="ऑर्डर लोड नहीं हुए: "+e.message;}
+}
+$("myOrdersBtn").onclick=async()=>{$("myOrders").classList.add("open");await loadMyOrders();};
+
 $("order").onclick=async()=>{
 let p=JSON.parse(localStorage.getItem("apnaProfile")||"{}");
 let selected=Object.keys(cart).map(id=>products.find(x=>x.id===id)).filter(Boolean);
@@ -858,13 +901,15 @@ alert("पहले सामान जोड़ें");return;
 }
 
 let total=cartTotal();
-
-let orderLines=selected.map(x=>{
-let qty=cart[x.id].qty;
-let hasPrice=x.price!==undefined&&x.price!==null&&x.price!=="";
-return `${x.name} - ${isKg(x)?qty*1000+" ग्राम":qty+" पीस"} - ${hasPrice?price(Number(x.price)*qty):"कीमत दुकान पर तय होगी"}`;
+let orderItems=selected.map(x=>{
+ const qty=Number(cart[x.id].qty||0),kg=isKg(x);
+ const hasPrice=x.price!==undefined&&x.price!==null&&x.price!==""&&Number.isFinite(Number(x.price));
+ const unitPrice=hasPrice?Number(x.price):null;
+ const lineTotal=hasPrice?Number((unitPrice*qty).toFixed(2)):null;
+ const displayQty=kg?(qty*1000)+" ग्राम":qty+" पीस";
+ return {productId:x.id,name:x.name,qty,unit:kg?"kg":"piece",unitLabel:kg?"ग्राम":"पीस",displayQty,priceKnown:hasPrice,unitPrice,lineTotal};
 });
-
+let orderLines=orderItems.map(x=>`${x.name} - ${x.displayQty} - ${x.priceKnown?price(x.lineTotal):"कीमत दुकान पर तय होगी"}`);
 let message=`Apna Dukaan Order
 नाम: ${p.name}
 मोबाइल: ${p.phone}
@@ -875,19 +920,19 @@ ${orderLines.join("\n")}
 कुल (उपलब्ध कीमतों के अनुसार): ${price(total)}
 नोट: ${$("note").value}`;
 
+let savedOrderNumber="";
 try{
-if(db&&uid){
-await addDoc(collection(db,"orders"),{
-uid,customer:p,items:orderLines,total,
-note:$("note").value,
-status:"new",
-createdAt:serverTimestamp()
-});
-}
-}catch(e){
-alert("ऑर्डर सेव नहीं हुआ: "+e.message);
-return;
-}
+ if(!db||!uid)throw new Error("Firebase कनेक्शन उपलब्ध नहीं है");
+ const orderRef=doc(collection(db,"orders"));
+ savedOrderNumber="AD-"+orderRef.id.slice(-6).toUpperCase();
+ await setDoc(orderRef,{uid,orderNumber:savedOrderNumber,
+  customer:{name:p.name,phone:p.phone,wa:p.wa||"",email:p.email||"",address:p.address},
+  items:orderItems,total:Number(total.toFixed(2)),note:$("note").value,
+  status:"new",createdAt:serverTimestamp()});
+}catch(e){alert("ऑर्डर सेव नहीं हुआ: "+e.message);return;}
+message=`ऑर्डर नंबर: ${savedOrderNumber}\n\n`+message;
+alert("आपका ऑर्डर सेव हो गया!\nOrder Number: "+savedOrderNumber+"\nकुल बिल: "+price(total));
+cart={};countCart();$("cart").classList.remove("open");
 
 let number=String(p.wa||"").replace(/\D/g,"");
 let url=number?
