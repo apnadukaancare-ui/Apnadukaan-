@@ -40,7 +40,7 @@ textarea{min-height:65px}
 <div class="field">Email<input id="email" type="email"></div>
 <div class="field">Password<input id="password" type="password"></div>
 <button class="btn" id="login">Login</button>
-<p id="msg" class="muted"></p>
+<p id="msg" class="muted">Firebase script शुरू होने की प्रतीक्षा...</p>
 </section>
 
 <div id="dash" class="hide">
@@ -163,6 +163,9 @@ getStorage,ref,uploadBytes,getDownloadURL
 
 import{firebaseConfig,ADMIN_UID}from"./firebase-config.js";
 
+try{
+$("msg").textContent="Firebase script लोड हो गई है। कनेक्शन जाँच रहे हैं...";
+
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
@@ -195,9 +198,19 @@ if(u)$("msg").textContent="यह account Admin नहीं है";
 });
 
 $("login").onclick=async()=>{
+const button=$("login");
+button.disabled=true;
+button.textContent="Login हो रहा है...";
+$("msg").textContent="Firebase से Login की जाँच हो रही है...";
 try{
-await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
-}catch(e){$("msg").textContent=e.message;}
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+$("msg").textContent="Login सफल। Admin अनुमति जाँची जा रही है...";
+}catch(e){
+$("msg").textContent="Login Error ("+(e.code||"unknown")+"): "+e.message;
+}finally{
+button.disabled=false;
+button.textContent="Login";
+}
 };
 
 $("logout").onclick=()=>signOut(auth);
@@ -458,28 +471,4 @@ return `
 <div class="muted">
 मोबाइल: ${safe(x.customer?.phone||"")}
 <br>
-Status: ${safe(x.status||"new")}
-</div>
-
-<div class="price">
-₹${Number(x.total||0).toFixed(2)}
-</div>
-
-<div class="actions">
-<button class="btn" data-done="${safe(d.id)}">
-✓ Delivered
-</button>
-
-<button class="btn danger" data-orderdel="${safe(d.id)}">
-🗑️ Delete Order
-</button>
-</div>
-</div>`;
-}).join("")||"कोई ऑर्डर नहीं";
-
-/* MARK DELIVERED */
-
-document.querySelectorAll("[data-done]").forEach(b=>{
-b.onclick=async()=>{
-try{
-await updateDoc(doc(db,"orde
+Sta
