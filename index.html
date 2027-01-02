@@ -347,7 +347,7 @@ main{max-width:1000px;padding:15px}
 .item h3,.item b{color:#172B4D}
 .muted{color:var(--muted);font-size:13px;line-height:1.45}
 .price{color:#173B73;font-size:16px;font-weight:800}
-.qty,.unit{
+  .qty,.unit{
   background:#fff;
   border:1px solid #DCE5F2;
   border-radius:10px;
@@ -809,7 +809,7 @@ ${kg?`<select class="unit" data-editunit="${safe(id)}"><option value="g">ग्�
 }).join("")||"कार्ट खाली है";
 
 $("grandTotal").textContent="कुल कीमत: "+price(cartTotal());
-document.querySelectorAll("[data-editunit]").forEach(s=>s.value="g");
+  document.querySelectorAll("[data-editunit]").forEach(s=>s.value="g");
 $("cart").classList.add("open");
 }
 
@@ -882,6 +882,12 @@ async function loadMyOrders(){
    currentUser=credential.user;
   }
   uid=currentUser.uid;
+  const rememberedUid=localStorage.getItem("apnaCustomerUid");
+  if(rememberedUid && rememberedUid!==currentUser.uid){
+   host.innerHTML='<div class="item">इस ब्राउज़र में ग्राहक की Firebase पहचान बदल गई है। पुराने ऑर्डर उसी पुराने ग्राहक खाते से जुड़े हैं। कृपया उसी ब्राउज़र और उसी साइट डेटा में ऐप खोलें; साइट डेटा हटाने या दूसरे ब्राउज़र में खोलने पर पुराने ऑर्डर अपने-आप नहीं मिलेंगे।</div>';
+   return;
+  }
+  localStorage.setItem("apnaCustomerUid",currentUser.uid);
   const ordersQuery=query(collection(db,"orders"),where("uid","==",currentUser.uid));
   const snap=await getDocs(ordersQuery);
   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -891,7 +897,7 @@ async function loadMyOrders(){
    return tb-ta;
   });
   if(!rows.length){
-   host.innerHTML='<div class="item">इस ग्राहक खाते में अभी कोई ऑर्डर नहीं मिला। पेज को एक बार रीफ्रेश करके फिर देखें।</div>';
+   host.innerHTML='<div class="item">इस ग्राहक खाते में अभी कोई ऑर्डर नहीं मिला। अगर आपने ऑर्डर किया था, तो पेज रीफ्रेश करें और उसी ब्राउज़र में ऐप खोलें।</div>';
    console.info("No orders for current customer UID:",currentUser.uid);
    return;
   }
@@ -1014,19 +1020,21 @@ function renderAds(records){
 
 async function startFirebase(){
   try{
-    const app = initializeApp(firebaseConfig);
+    const app = initializeApp(firebaseConfig, "ApnaDukaanCustomer");
     db = getFirestore(app);
 
     auth = getAuth(app);
     try{
       await setPersistence(auth,browserLocalPersistence);
     }catch(persistenceError){
-      console.warn("Auth persistence setting:",persistenceError);
+      console.error("Auth persistence setting:",persistenceError);
+      throw new Error("ग्राहक लॉगिन इस ब्राउज़र में सेव नहीं हो पा रहा। Browser की Site Data अनुमति जाँचें और फिर पेज खोलें।");
     }
     const cred = auth.currentUser
       ? {user:auth.currentUser}
       : await signInAnonymously(auth);
 uid = cred.user.uid;
+localStorage.setItem("apnaCustomerUid",uid);
 
 $("sync").textContent = "Firebase से सामान लोड हो रहा है...";
 
