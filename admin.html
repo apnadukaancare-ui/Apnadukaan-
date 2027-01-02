@@ -1,4 +1,4 @@
-!doctype html>
+<!doctype html>
 <html lang="hi">
 <head>
 <meta charset="utf-8">
@@ -254,7 +254,7 @@ await refresh();
 }else{
 $("loginBox").classList.remove("hide");
 $("dash").classList.add("hide");
-  if(u)$("msg").textContent="यह account Admin नहीं है";
+if(u)$("msg").textContent="यह account Admin नहीं है";
 }
 });
 
@@ -358,7 +358,7 @@ snap.docs.map(d=>normName(d.data().name)).filter(Boolean)
 let added=0, skipped=0;
 for(let i=0;i<DEFAULT_CATALOG.length;i++){
 const [name,english,category,emoji,unit,aliases]=DEFAULT_CATALOG[i];
-const key=normName(name);
+ const key=normName(name);
   if(!key||existing.has(key)){skipped++;continue;}
 await addDoc(collection(db,"products"),{
 name,english,category,emoji,unit,priceUnit:unit,aliases,
@@ -506,7 +506,7 @@ $("likeReport").innerHTML=likesReadable
 function renderProducts(){
 const term=String($("productSearch")?.value||"").trim().toLowerCase();
 const shown=cache.filter(p=>[p.name,p.english,p.category,p.aliases,p.description].join(" ").toLowerCase().includes(term));
-  $("productCount").textContent=`${shown.length} / ${cache.length} सामान`;
+$("productCount").textContent=`${shown.length} / ${cache.length} सामान`;
 $("plist").innerHTML=shown.map(p=>`
 <div class="item">
 ${p.imageUrl?`<img src="${safe(p.imageUrl)}" alt="">`:"🛒"}
@@ -694,7 +694,8 @@ function posBillHtml(o){
  table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#08744b;color:white}th,td{padding:9px 7px;border:1px solid #dce6de;text-align:left}td:first-child,td:nth-child(3),td:nth-child(4),td:nth-child(5){white-space:nowrap}
  .total{margin:14px 0 0 auto;width:240px;background:#eef5ff;padding:12px;border-radius:8px;font-size:19px;font-weight:900;color:#173b73}
  .note{margin-top:14px;color:#53645a}.foot{text-align:center;border-top:1px dashed #aab9ad;margin-top:20px;padding-top:14px;font-weight:700;color:#08744b}
- @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.bill{border:0}}
+ .actions{display:flex;justify-content:center;gap:10px;margin:0 auto 16px;max-width:760px}.printbtn{border:0;border-radius:9px;background:#08744b;color:#fff;padding:12px 20px;font-size:16px;font-weight:800}.hint{text-align:center;color:#53645a;font-size:13px;margin:0 0 14px}
+ @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.bill{border:0}.actions,.hint{display:none}}
  </style><body><div class="bill"><div class="top"><div class="brand">🛒 APNA DUKAAN</div><div class="tag">आपकी अपनी किराना दुकान</div><div class="headline">ताज़ा सामान • सही सेवा • आपका भरोसा</div><b>खरीद बिल / TAX INVOICE नहीं</b></div>
  <div class="meta"><div class="box"><b>बिल नंबर:</b> ${safe(posBillNumber(o))}<br><b>तारीख:</b> ${safe(posBillDate(o))}<br><b>स्थिति:</b> ${safe(({new:"नया",accepted:"स्वीकार",preparing:"तैयार हो रहा है",delivered:"डिलीवर",cancelled:"रद्द"})[o.status]||"नया")}</div>
  <div class="box"><b>ग्राहक:</b> ${safe(c.name||"ग्राहक")}<br><b>मोबाइल:</b> ${safe(c.phone||"—")}<br><b>पता:</b> ${safe(c.address||"—")}</div></div>
@@ -702,12 +703,19 @@ function posBillHtml(o){
  <div class="total">कुल बिल: ₹${Number(o.total||0).toFixed(2)}</div>
  ${o.note?`<div class="note"><b>ग्राहक नोट:</b> ${safe(o.note)}</div>`:""}
  <div class="foot">आपका भरोसा, हमारी पहचान!<br>Apna Dukaan पर खरीदारी के लिए धन्यवाद।</div></div>
- <script>window.onload=()=>setTimeout(()=>window.print(),350);<\\/script></body></html>`;
+ </body></html>`;
 }
 function printPosBill(o){
- const w=window.open("","_blank","width=850,height=900");
+ const w=window.open("about:blank","_blank");
  if(!w){alert("Pop-up बंद है। ब्राउज़र में इस साइट के लिए Pop-up अनुमति दें।");return;}
- w.document.open();w.document.write(posBillHtml(o));w.document.close();
+ const html=posBillHtml(o).replace("</body></html>",
+  '<div class="actions"><button class="printbtn" onclick="window.focus();window.print()">🖨️ प्रिंट / PDF सेव करें</button></div><p class="hint">बटन दबाएँ, फिर Print में जाकर “Save as PDF” चुनें।</p></body></html>');
+ w.document.open();
+ w.document.write(html);
+ w.document.close();
+ // Android browsers sometimes ignore an automatic print call on a new tab.
+ // The visible print button remains available as a reliable manual fallback.
+ setTimeout(()=>{try{w.focus();w.print();}catch(e){}},900);
 }
 function savePosBillJpeg(o){
  const items=posBillItems(o),width=1100,pad=55,rowH=58;
