@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102A56">
+<meta name="theme-color" content="#173B8F">
 <title>Apna Dukaan</title>
 
 <style>
@@ -190,7 +190,7 @@ header{background:linear-gradient(135deg,#08744b,#064b34);box-shadow:0 8px 24px 
 .brand{letter-spacing:-.4px}
 .hero{background:linear-gradient(125deg,#e6f5eb,#f4fbf6);border:1px solid #dceee2;padding:20px}
 .search input{background:#fff;box-shadow:0 3px 12px #173d2510}
-.item{box-shadow:0 5px 18px #173d2509;transition:transform .18s,box-shadow .18s}
+  .item{box-shadow:0 5px 18px #173d2509;transition:transform .18s,box-shadow .18s}
 .item:active{transform:scale(.985);box-shadow:0 2px 8px #173d2515}
 .photo,.emoji{height:132px}
 .chip{box-shadow:0 2px 7px #173d2508}
@@ -347,7 +347,7 @@ main{max-width:1000px;padding:15px}
 .item h3,.item b{color:#172B4D}
 .muted{color:var(--muted);font-size:13px;line-height:1.45}
 .price{color:#173B73;font-size:16px;font-weight:800}
-  .qty,.unit{
+.qty,.unit{
   background:#fff;
   border:1px solid #DCE5F2;
   border-radius:10px;
@@ -437,6 +437,29 @@ main{max-width:1000px;padding:15px}
 @media(min-width:650px){
   .item:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(22,48,87,.09)}
 }
+
+
+/* APNA DUKAAN ROYAL BLUE + WHITE THEME (2D FLAT BUTTONS) */
+:root{--royal:#173B8F;--royal-dark:#102A56;--royal-soft:#EEF3FF;--line:#D9E2F2;--ink:#17233A;--muted:#64748B}
+body{background:#F5F7FB;color:var(--ink)}
+header{background:var(--royal)!important;color:#fff;box-shadow:none!important}
+  .btn,.bottom{background:var(--royal)!important;color:#fff!important;box-shadow:none!important;border:1px solid var(--royal)!important}
+.btn:active{filter:brightness(.92);transform:translateY(1px)}
+.light{background:var(--royal-soft)!important;color:var(--royal)!important;border:1px solid #D8E3FA!important}
+.hero{background:var(--royal-soft)!important;border:1px solid #DCE5F8!important}
+.hero p,.muted{color:var(--muted)}
+.chip{border-color:var(--line);box-shadow:none!important}
+.chip.active{background:var(--royal)!important;color:#fff!important;border-color:var(--royal)!important}
+.item{border-color:var(--line);box-shadow:none!important}
+.price,.status{color:var(--royal)!important}
+.search input,.field input,.field textarea,.qty,.unit,.detail-buy input,.detail-buy select{border-color:var(--line)}
+.bottom{background:var(--royal)!important}
+.ad-wrap{box-shadow:none!important;border:1px solid var(--line)}
+.ad-slide{background:var(--royal-soft)}
+#productDetail .detail-bar{border-bottom-color:var(--line)}
+#productDetail .detail-buy{box-shadow:none!important;border-top-color:var(--line)}
+#productDetail .detail-photo,#productDetail .detail-emoji{background:#F1F5FC}
+.like-btn{box-shadow:none!important}
 
 </style>
 </head>
@@ -638,7 +661,7 @@ ${kg?`<select id="detailUnit"><option value="g">ग्राम</option><option 
 <button class="btn" id="detailAdd">कार्ट में जोड़ें</button>
 </div>`;
 // Product detail को browser history में जोड़ें ताकि फोन का Back दबाने पर
-// सीधे product detail बंद हो और customer सूची पर लौट जाए।
+  // सीधे product detail बंद हो और customer सूची पर लौट जाए।
   if(!$("productDetail").classList.contains("open")){
   history.pushState({apnaProductDetail:true},"","#product");
   detailHistoryOpen=true;
@@ -809,7 +832,7 @@ ${kg?`<select class="unit" data-editunit="${safe(id)}"><option value="g">ग्�
 }).join("")||"कार्ट खाली है";
 
 $("grandTotal").textContent="कुल कीमत: "+price(cartTotal());
-  document.querySelectorAll("[data-editunit]").forEach(s=>s.value="g");
+document.querySelectorAll("[data-editunit]").forEach(s=>s.value="g");
 $("cart").classList.add("open");
 }
 
@@ -865,7 +888,8 @@ function renderMyOrders(rows){
   const status={new:"नया ऑर्डर",accepted:"ऑर्डर स्वीकार हुआ",preparing:"तैयार किया जा रहा है",delivered:"डिलीवर हो गया",cancelled:"रद्द"}[o.status]||o.status||"नया ऑर्डर";
   return `<div class="item" style="margin-bottom:12px;cursor:default">
    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#173B73">ऑर्डर ${safe(o.orderNumber||("AD-"+String(o.id).slice(-6).toUpperCase()))}</b><b class="price">${price(o.total||0)}</b></div>
-   <div class="muted">${safe(orderDate(o.createdAt))}</div><div style="margin:8px 0"><b>स्थिति:</b> ${safe(status)}</div>
+   <div class="muted">${safe(orderDate(o.createdAt))}</div><div
+   style="margin:8px 0"><b>स्थिति:</b> ${safe(status)}</div>
    <ul style="padding-left:20px;margin:8px 0">${lines}</ul>
    <div style="border-top:1px solid #e5ebf5;padding-top:8px;font-weight:800;color:#173B73">आपका कुल बिल: ${price(o.total||0)}</div>
   </div>`;
